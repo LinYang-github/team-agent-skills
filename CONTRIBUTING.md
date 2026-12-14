@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | `main` | 正式发布基线 | 仅接收发布和紧急修复，不直接推送 |
 | `develop` | 日常集成基线 | 工作分支从此创建并通过 Pull Request 合入 |
-| `release/*` | 发布准备 | 从 `develop` 创建，完成验证后合入 `main` |
+| `release/v<主版本>.<次版本>.<修订号>` | 发布准备 | 从 `develop` 创建，完成验证后合入 `main` |
 | `hotfix/*` | 正式版本紧急修复 | 从 `main` 创建，修复后同步到 `main` 和 `develop` |
 
 ## 分支命名
@@ -59,9 +59,9 @@ feature/PROJ-123-add-java-skill
 fix/PROJ-456-install-script
 docs/branch-naming-rules
 chore/update-skill-manifest
-release/v1.2.0
 ```
 
+- 发布分支使用小写 `v` 加三段数字，例如 `release/v1.2.0`。此格式不适用于 `hotfix/*`。
 - 类型使用小写 ASCII，描述使用小写 `kebab-case`。
 - 不使用空格、中文、个人姓名、Agent 名称、随机字符串或 `tmp`、`new` 等无信息词语。
 - 分支只承载一个主题，名称建议不超过 60 个字符，合并后及时删除。

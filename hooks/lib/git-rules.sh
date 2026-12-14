@@ -36,7 +36,10 @@ branch() {
 '*) ;; # grep is line-oriented; a branch is one complete string.
         *) if [ -n "$RULE_BRANCH_PATTERNS" ] && printf '%s\n' "$1" | grep -E -x -q -e "$RULE_BRANCH_PATTERNS"; then return 0; fi ;;
     esac
-    echo "分支名不符合团队约定：$1。使用 feature|fix|refactor|docs|test|chore/<小写短横线描述> 或 release|hotfix/<版本>，例如 feature/PROJ-123-add-login。" >&2
+    case "$1" in
+        release/*) echo "分支名不符合约定：$1。发布分支使用小写 v 和三段数字，例如 release/v1.2.0。" >&2 ;;
+        *) echo "分支名不符合团队约定：$1。使用 feature|fix|refactor|docs|test|chore/<小写短横线描述>，例如 feature/PROJ-123-add-login。发布和紧急修复示例为 release/v1.2.0、hotfix/token-refresh。" >&2 ;;
+    esac
     return 2
 }
 

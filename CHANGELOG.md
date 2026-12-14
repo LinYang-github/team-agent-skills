@@ -2,6 +2,8 @@
 
 ## 未发布
 
+- `team-standards` 0.1.6 和 `common-coding-standards` 1.3.2 统一发布分支格式。创建或更新 `release/*` 时须使用 `release/v1.2.0` 这样的三段式版本号。旧名称仍可删除，`hotfix/*` 规则不变。
+
 - `code-review` 1.2.1 修正审查分级测评，检查问题标题的 `[P0]` 至 `[P3]` 前缀。仅在正文提及等级或用“严重”“高风险”代替前缀无法通过该项检查。
 
 - `common-coding-standards` 1.3.1 取消提交标题末尾的句号限制，保留 72 个字符的上限。

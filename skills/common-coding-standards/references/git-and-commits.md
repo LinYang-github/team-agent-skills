@@ -70,7 +70,7 @@ test(algorithm): 增加边界样本校验
 
 ## 分支命名
 
-默认格式：
+日常工作分支默认格式：
 
 ```text
 <类型>/[<任务号>-]<简短描述>
@@ -83,6 +83,8 @@ feature/PROJ-123-metric-design
 fix/PROJ-456-token-refresh
 refactor/PROJ-789-flask-blueprints
 ```
+
+发布分支使用 `release/v<主版本>.<次版本>.<修订号>`，例如 `release/v1.2.0`。小写 `v` 后必须是三段以英文句点分隔的数字，不加任务号、描述或预发布后缀。紧急修复分支仍可使用 `hotfix/token-refresh`。
 
 命名规则：
 
