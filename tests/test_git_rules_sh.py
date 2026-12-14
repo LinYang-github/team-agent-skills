@@ -80,26 +80,28 @@ class ShellRulesTests(unittest.TestCase):
                 self.assertEqual(result.returncode, expected, result.stderr)
 
     def test_commit_parity(self) -> None:
-        messages = ["", "\n", "# comment", "# comment\n\n", "new files", "新增: 你好",
-                    "新增(api): 支持登录", "修复(api)!: 修复登录", "规范!: 统一代码规范",
-                    "新增: 好", "新增: a", "新增: ab", "新增:  a", "新增: ab  ",
-                    "新增:ab", "新增： 你好", "feat: add login", "新增(): 支持登录",
-                    "新增(a)b): 支持登录", "新增(a(b): 支持登录", "新增( 范围 ): 支持登录",
-                    "新增!!: 支持登录", "新增!: 支持登录", " 新增: 支持登录 ",
-                    "\n#comment\n新增: 支持登录\n\nbody", " #comment\n新增: 支持登录",
-                    "#comment\ninvalid\n新增: 支持登录", "新增: 支持登录\r\nbody",
-                    "新增:\t支持登录", "新增:\u00a0支持登录", "\u3000新增: 支持登录\u3000",
-                    "新增: \u200b好", "新增: a\u001fb", "新增:\u001f支持登录",
-                    "新增:\u2003支持登录", "新增: 😀😀", "新增: e\u0301",
-                    "新增: " + "中" * 67, "新增: " + "中" * 68, "新增: " + "中" * 69,
-                    "新增: " + "a" * 68, "新增: " + "a" * 69,
-                    "修复(范围): " + "中" * 64, "修复(范围): " + "中" * 65,
-                    "新增: 好\n新增: 支持登录", "MERGE branch", "Merge", "Revert", "fixup!", "合并:"]
-        messages += ["新增: a\0b", "新增(\0): 支持登录", "新增: " + "中" * 67 + "\0",
-                     "新增: " + "中" * 68 + "\0"]
-        messages += [prefix + "长" * 100 for prefix in ("Merge ", "Revert ", "fixup! ", "squash! ", "合并:")]
-        messages += [sep + "新增: 支持登录" for sep in ("\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")]
-        messages += [f"{t}: 支持登录" for t in CONFIG["commit_types"]]
+        title = "feat(api): 支持登录"
+        messages = ["", "\n", "# comment", "# comment\n\n", "new files", "新增(api): 你好",
+                    title, "fix(api)!: 修复登录", "Feat(api): 支持登录", "unknown(api): 支持登录",
+                    "feat: 支持登录", "feat(): 支持登录", "feat( 范围 ): 支持登录",
+                    "feat(api): 好", "feat(api): add login", "feat(登录): add login",
+                    "feat(api): 支持 API", "feat(api): !!!", "feat(api):  支持登录",
+                    "feat(api):支持登录", "feat(api)： 支持登录", "feat(a)b): 支持登录",
+                    "feat(a(b): 支持登录", "feat(api)!!: 支持登录", f" {title} ",
+                    f"\n#comment\n{title}\n\nbody", f" #comment\n{title}",
+                    f"#comment\ninvalid\n{title}", f"{title}\r\nbody",
+                    "feat(api):\t支持登录", "feat(api):\u00a0支持登录", f"\u3000{title}\u3000",
+                    "feat(api): \u200b好", "feat(api): a\u001fb", "feat(api):\u001f支持登录",
+                    "feat(api):\u2003支持登录", "feat(api): 😀😀", "feat(api): e\u0301",
+                    "feat(api): かな", "feat(api): \u3400", "feat(api): \U00020000",
+                    "feat(api): \ufa11", "feat(api): \U0001ffff", "feat(api): \U0002a6e0",
+                    "feat(api): " + "中" * 61, "feat(api): " + "中" * 62,
+                    "fix(范围): " + "中" * 63, "fix(范围): " + "中" * 64,
+                    f"feat(api): body only\n{title}", "MERGE branch", "Merge", "Revert", "fixup!", "合并: 更新"]
+        messages += ["feat(api): a\0中", "feat(\0): 支持登录", "feat(api): " + "中" * 61 + "\0"]
+        messages += [prefix + "长" * 100 for prefix in ("Merge ", "Revert ", "fixup! ", "squash! ")]
+        messages += [sep + title for sep in ("\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")]
+        messages += [f"{t}(api): 支持登录" for t in CONFIG["commit_types"]]
         message_file = self.work / "message.txt"
         self.assertGreaterEqual(len(messages), 40)
         for message in messages:
@@ -122,7 +124,7 @@ class ShellRulesTests(unittest.TestCase):
             for data in lines:
                 with self.subTest(data=data, allow=allow):
                     with mock.patch.dict(os.environ, {"QUALITY_GATE_ALLOW_PROTECTED_PUSH": allow}):
-                        expected = bool(QUALITY_GATE.validate_push_branches(QUALITY_GATE.pushed_branches(data), CONFIG))
+                        expected = bool(QUALITY_GATE.validate_push_updates(QUALITY_GATE.pushed_updates(data), CONFIG))
                     result = self.run_sh(RULES, "pre-push", stdin=data,
                                          env={**self.env, "QUALITY_GATE_ALLOW_PROTECTED_PUSH": allow})
                     self.assertEqual(result.returncode, 2 if expected else 0, result.stderr)
@@ -143,20 +145,24 @@ class ShellRulesTests(unittest.TestCase):
             ("git switch --force-create=wrong", 2), ("git branch wrong", 2),
             ("git branch feature/good HEAD", 0), ("git branch --list wrong", 0),
             ("git branch -d wrong", 0), ("git checkout main", 0),
-            ('git commit -m "新增(认证): 支持中文登录"', 0),
-            ('git commit --message="修复: 修复登录"', 0),
-            ('git commit -am "修复: 修复登录"', 0), ('git commit -am bad', 2),
-            ('git commit -m "新增: 支持 \\\"引号\\\" 和中文"', 0),
-            ("git commit -m '新增: 支持 && 引号'", 0),
+            ('git commit -m "feat(认证): 支持中文登录"', 0),
+            ('git commit --message="fix(auth): 修复登录"', 0),
+            ('git commit -am "fix(auth): 修复登录"', 0), ('git commit -am bad', 2),
+            ('git commit -m "feat(auth): 支持 \\\"引号\\\" 和中文"', 0),
+            ("git commit -m 'feat(auth): 支持 && 引号'", 0),
+            ('git commit -m "fix: 修复登录"', 2),
+            ('git commit -m "fix(auth): update login"', 2),
+            ('git commit -m "修复(auth): 修复登录"', 2),
             ("git commit -m 'Merge branch foo'", 0),
             ("git commit -m bad", 2), ("git commit --message bad", 2),
             ("git status && git commit -m 'bad'", 2),
-            ("git commit -m '新增: 支持登录' && git switch -c Bad", 2),
-            ("git commit -m '新增: 支持登录' -m 'body'", 0),
+            ("git commit -m 'feat(auth): 支持登录' && git switch -c Bad", 2),
+            ("git commit -m 'feat(auth): 支持登录' -m 'body'", 0),
             ("git push origin main", 2), ("git push origin develop", 2),
             ("git push origin HEAD:main", 2), ("git push origin HEAD:refs/heads/develop", 2),
             ("git push origin +HEAD:main", 2), ("git push origin feature/good", 0),
-            ("git push origin :main", 0), ("git push --delete origin main", 0),
+            ("git push origin :main", 2), ("git push --delete origin main", 2),
+            ("git push origin :feature/good", 0), ("git push --delete origin feature/good", 0),
             ('echo "git push origin main"', 0), ('echo "git checkout -b bad"', 0),
             ("git status; git checkout -b bad", 2),
             ("git status\ngit switch -c bad", 2),
@@ -190,7 +196,7 @@ class ShellRulesTests(unittest.TestCase):
 
     def test_agent_implicit_push_workdir_and_configured_destination(self) -> None:
         repo = self.repository()
-        self.git(repo, "commit", "--allow-empty", "-m", "测试: 创建初始提交")
+        self.git(repo, "commit", "--allow-empty", "-m", "test(hooks): 创建初始提交")
         self.git(repo, "checkout", "-q", "-B", "main")
         self.assertEqual(self.agent("git push", repo).returncode, 2)
         self.assertEqual(self.agent("git push origin HEAD", repo).returncode, 2)
@@ -239,10 +245,15 @@ class ShellRulesTests(unittest.TestCase):
         # Removing the plugin source after installation must not break installed hooks.
         installed = (hooks / "commit-msg").read_text()
         self.assertNotIn(str(ROOT), installed)
-        bad = self.git(repo, "commit", "--allow-empty", "-m", "bad", check=False)
-        self.assertNotEqual(bad.returncode, 0)
-        self.assertIn("提交信息", bad.stderr)
-        good = self.git(repo, "commit", "--allow-empty", "-m", "测试: 验证独立钩子", check=False)
+        for title, diagnostic in (
+            ("bad", "提交信息"), ("fix: 修复登录", "范围必填"),
+            ("修复(auth): 修复登录", "提交信息"), ("fix(登录): update login", "至少一个汉字"),
+        ):
+            with self.subTest(title=title):
+                bad = self.git(repo, "commit", "--allow-empty", "-m", title, check=False)
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertIn(diagnostic, bad.stderr)
+        good = self.git(repo, "commit", "--allow-empty", "-m", "test(hooks): 验证独立钩子", check=False)
         self.assertEqual(good.returncode, 0, good.stderr)
         remote = self.work / "remote.git"
         subprocess.run(["git", "init", "--bare", "-q", str(remote)], env=self.env, check=True)
@@ -410,7 +421,7 @@ class ShellRulesTests(unittest.TestCase):
         for host in hosts:
             for command, denied in (("git switch -c codex/test_20261030_123", True),
                                     ("git switch -c feature/add-login", False),
-                                    ('git commit -m "新增: 支持中文登录"', False)):
+                                    ('git commit -m "feat(auth): 支持中文登录"', False)):
                 with self.subTest(host=host, command=command):
                     payload = json.dumps({"tool_name": "pwsh", "cwd": str(repo),
                                           "tool_input": {"command": command}})
@@ -475,9 +486,9 @@ class PluginVersionBumpTests(unittest.TestCase):
     def write_version(self, version: str) -> None:
         (self.repo / "package.json").write_text('{\n  "name": "team-standards",\n  "version": "%s"\n}\n' % version)
 
-    def check(self) -> subprocess.CompletedProcess:
+    def check(self, **env: str) -> subprocess.CompletedProcess:
         return subprocess.run(["sh", "scripts/check-plugin-version-bump.sh"], cwd=self.repo,
-                              env=self.env, capture_output=True, encoding="utf-8", errors="replace")
+                              env={**self.env, **env}, capture_output=True, encoding="utf-8", errors="replace")
 
     def commit_change(self, path: str) -> None:
         target = self.repo / path
@@ -496,6 +507,17 @@ class PluginVersionBumpTests(unittest.TestCase):
         self.write_version("0.1.1")
         self.commit_change("hooks/lib/git-rules.sh")
         self.assertEqual(self.check().returncode, 0)
+
+    def test_reads_version_from_the_pushed_commit(self) -> None:
+        self.git("branch", "feature/other")
+        self.commit_change("hooks/lib/git-rules.sh")
+        self.git("branch", "feature/pushed")
+        self.git("switch", "feature/other")
+        self.write_version("0.9.0")
+        result = self.check(PLUGIN_VERSION_HEAD="feature/pushed")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("0.1.0", result.stderr)
+        self.assertEqual(self.check(PLUGIN_VERSION_HEAD="feature/other").returncode, 0)
 
     def test_rejects_rules_config_change_without_bump(self) -> None:
         self.commit_change("quality-gates.json")

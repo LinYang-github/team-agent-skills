@@ -187,6 +187,7 @@ executables = [
     ROOT / "scripts" / "run-quality-gate.sh",
     ROOT / "scripts" / "manage-git-hooks.sh",
     ROOT / ".githooks" / "pre-commit",
+    ROOT / ".githooks" / "pre-merge-commit",
     ROOT / ".githooks" / "commit-msg",
     ROOT / ".githooks" / "pre-push",
 ]

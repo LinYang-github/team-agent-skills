@@ -40,8 +40,9 @@ try {
     & git config --local core.hooksPath .githooks
     Write-Host "Local Git hooks enabled:"
     Write-Host "  pre-commit  -> staged file checks"
+    Write-Host "  pre-merge-commit -> staged merge checks"
     Write-Host "  commit-msg  -> commit message checks"
-    Write-Host "  pre-push    -> branch and full local checks"
+    Write-Host "  pre-push    -> pushed commits and full local checks"
 }
 finally {
     Pop-Location

@@ -9,16 +9,25 @@
     "^(release|hotfix)/[A-Za-z0-9][A-Za-z0-9._-]*$"
   ],
   "commit_types": [
-    "新增",
-    "修复",
-    "重构",
-    "优化",
-    "文档",
-    "测试",
-    "构建",
-    "工具",
-    "规范",
-    "回滚"
+    "feat",
+    "fix",
+    "refactor",
+    "perf",
+    "docs",
+    "test",
+    "build",
+    "ci",
+    "chore",
+    "style",
+    "revert"
+  ],
+  "commit_han_ranges": [
+    ["3400", "4DBF"], ["4E00", "9FFF"], ["FA0E", "FA0F"],
+    ["FA11", "FA11"], ["FA13", "FA14"], ["FA1F", "FA1F"],
+    ["FA21", "FA21"], ["FA23", "FA24"], ["FA27", "FA29"],
+    ["20000", "2A6DF"], ["2A700", "2B739"], ["2B740", "2B81D"],
+    ["2B820", "2CEA1"], ["2CEB0", "2EBE0"], ["2EBF0", "2EE5D"],
+    ["30000", "3134A"], ["31350", "323AF"]
   ],
   "commit_subject_max_length": 72,
   "max_file_size_bytes": 5242880,
@@ -98,9 +107,9 @@
   ],
   "commands": {
     "pre_commit": [],
+    "push_ref": ["./scripts/check-plugin-version-bump.sh"],
     "pre_push": [
       "./scripts/validate-skills.sh",
-      "./scripts/check-plugin-version-bump.sh",
       "./scripts/run-python.sh -m unittest discover -s tests -p 'test_*.py'"
     ]
   }

@@ -119,7 +119,6 @@ sub push_check {
         elsif ($arg !~ /^-/) { push @positionals, $arg; }
     }
     my $remote = shift @positionals;
-    return if $delete; # Python pre-push policy skips ref deletions.
     return if $tags && !$all && !@positionals;
     if (!defined $remote) {
         my $branch = git_read(@$context, 'branch', '--show-current');
@@ -127,19 +126,22 @@ sub push_check {
                   git_read(@$context, 'config', '--get', 'remote.pushDefault') ||
                   git_read(@$context, 'config', '--get', "branch.$branch.remote") || 'origin';
     }
-    my @destinations;
+    my (@destinations, @deletions);
     if ($all) {
         @destinations = split /\n/, git_read(@$context, 'for-each-ref', '--format=%(refname:short)', 'refs/heads');
     } elsif (@positionals) {
         for my $ref (@positionals) {
             $ref =~ s/^\+//;
-            next if $ref =~ /^:/; # deletion or matching ':' (handled below)
+            next if $ref eq ':'; # Matching ':' is handled below.
             my ($source, $dest) = split /:/, $ref, 2;
+            my $remove = $delete || ($source eq '' && defined $dest);
             $dest = $source unless defined $dest;
             next if $dest =~ m{^refs/(?!heads/)};
             if ($dest eq 'HEAD') { $dest = git_read(@$context, 'branch', '--show-current'); }
             $dest =~ s{^refs/heads/}{};
-            push @destinations, $dest if length $dest && $dest !~ /\*/;
+            next if !length($dest) || $dest =~ /\*/;
+            if ($remove) { push @deletions, $dest; }
+            else { push @destinations, $dest; }
         }
         if (grep { $_ eq ':' || /\*/ } @positionals) {
             push @destinations, split /\n/, git_read(@$context, 'for-each-ref', '--format=%(refname:short)', 'refs/heads');
@@ -158,6 +160,10 @@ sub push_check {
     binmode $fh, ':encoding(UTF-8)';
     for my $dest (@destinations) {
         print $fh "HEAD $sha refs/heads/$dest $sha\n" if length $dest;
+    }
+    my $zero = '0' x 40;
+    for my $dest (@deletions) {
+        print $fh "(delete) $zero refs/heads/$dest $sha\n";
     }
     close $fh;
     exit($? == -1 ? 1 : ($? >> 8)) if $?;

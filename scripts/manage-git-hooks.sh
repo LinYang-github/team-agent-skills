@@ -50,11 +50,12 @@ if [[ -n "$CURRENT" && "$CURRENT" != ".githooks" && "$FORCE" != "true" ]]; then
   exit 1
 fi
 
-chmod +x .githooks/pre-commit .githooks/commit-msg .githooks/pre-push
+chmod +x .githooks/pre-commit .githooks/pre-merge-commit .githooks/commit-msg .githooks/pre-push
 chmod +x scripts/quality_gate.py scripts/run-python.sh scripts/run-quality-gate.sh
 git config --local core.hooksPath .githooks
 
 echo "Local Git hooks enabled:"
 echo "  pre-commit  -> staged file checks"
+echo "  pre-merge-commit -> staged merge checks"
 echo "  commit-msg  -> commit message checks"
-echo "  pre-push    -> branch and full local checks"
+echo "  pre-push    -> pushed commits and full local checks"
