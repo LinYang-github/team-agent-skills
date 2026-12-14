@@ -115,6 +115,8 @@ def validate_branch_name(branch: str, config: dict[str, Any]) -> list[str]:
         return []
     if any(re.fullmatch(pattern, branch) for pattern in config.get("branch_patterns", [])):
         return []
+    if branch.startswith("release/"):
+        return [f"分支名不符合约定：{branch}。发布分支使用小写 v 和三段数字，例如 release/v1.2.0。"]
     return [f"分支名不符合约定：{branch}"]
 
 

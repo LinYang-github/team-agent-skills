@@ -1,7 +1,8 @@
 # 由 scripts/generate-git-rules.py 生成，勿手改。
 # 规则来源：quality-gates.json；运行生成脚本后提交此文件。
 RULE_BRANCH_PATTERNS='^(feature|fix|refactor|docs|test|chore)/([A-Za-z][A-Za-z0-9]*-[0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*$
-^(release|hotfix)/[A-Za-z0-9][A-Za-z0-9._-]*$'
+^release/v[0-9]+[.][0-9]+[.][0-9]+$
+^hotfix/[A-Za-z0-9][A-Za-z0-9._-]*$'
 RULE_COMMIT_TYPES='feat|fix|refactor|perf|docs|test|build|ci|chore|style|revert'
 RULE_COMMIT_HAN_RANGES='13312 19903 19968 40959 64014 64015 64017 64017 64019 64020 64031 64031 64033 64033 64035 64036 64039 64041 131072 173791 173824 177977 177984 178205 178208 183969 183984 191456 191472 192093 196608 201546 201552 205743'
 RULE_COMMIT_MAX_LENGTH=72

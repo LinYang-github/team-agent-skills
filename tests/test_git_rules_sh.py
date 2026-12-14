@@ -79,6 +79,17 @@ class ShellRulesTests(unittest.TestCase):
                 result = self.run_sh(RULES, "branch", branch)
                 self.assertEqual(result.returncode, expected, result.stderr)
 
+    def test_release_branch_requires_three_numeric_parts(self) -> None:
+        allowed = ("release/v1.0.2", "release/v0.10.123", "hotfix/token-refresh", "hotfix/1.0-rc_1")
+        rejected = ("release/test", "release/1.0.2", "release/V1.0.2", "release/v1.0",
+                    "release/v1.0.2.3", "release/v1x0x2", "release/v1.0.2-rc1", "release/v1.0.二")
+        for branch in allowed + rejected:
+            with self.subTest(branch=branch):
+                valid = branch in allowed
+                self.assertEqual(not QUALITY_GATE.validate_branch_name(branch, CONFIG), valid)
+                result = self.run_sh(RULES, "branch", branch)
+                self.assertEqual(result.returncode, 0 if valid else 2, result.stderr)
+
     def test_commit_parity(self) -> None:
         title = "feat(api): 支持登录"
         messages = ["", "\n", "# comment", "# comment\n\n", "new files", "新增(api): 你好",
@@ -113,8 +124,10 @@ class ShellRulesTests(unittest.TestCase):
 
     def test_push_parity_and_remote_destination(self) -> None:
         lines = [f"refs/heads/feature/valid {'1' * 40} refs/heads/{b} {'2' * 40}\n"
-                 for b in ("main", "develop", "feature/valid", "bad", "fix/PROJ-1-abc", "release/1.0")]
+                 for b in ("main", "develop", "feature/valid", "bad", "fix/PROJ-1-abc",
+                           "release/1.0", "release/v1.0.2", "release/test")]
         lines += [f"(delete) {'0' * 40} refs/heads/main {'2' * 40}\n",
+                  f"(delete) {'0' * 40} refs/heads/release/test {'2' * 40}\n",
                   f"refs/tags/v1 {'1' * 40} refs/tags/v1 {'0' * 40}\n",
                   "malformed\n", lines[2].rstrip(), "".join(lines), lines[2] + lines[0],
                   lines[0].replace(" ", "\u2003"), lines[0].replace("\n", "\r\n"),
@@ -145,6 +158,10 @@ class ShellRulesTests(unittest.TestCase):
             ("git switch --force-create=wrong", 2), ("git branch wrong", 2),
             ("git branch feature/good HEAD", 0), ("git branch --list wrong", 0),
             ("git branch -d wrong", 0), ("git checkout main", 0),
+            ("git switch -c release/v1.0.2", 0), ("git checkout -b release/test", 2),
+            ("git worktree add -b release/v1.0 ../release", 2),
+            ("git push origin HEAD:release/v1.0.2", 0), ("git push origin HEAD:release/test", 2),
+            ("git push --delete origin release/test", 0),
             ('git commit -m "feat(认证): 支持中文登录"', 0),
             ('git commit --message="fix(auth): 修复登录"', 0),
             ('git commit -am "fix(auth): 修复登录"', 0), ('git commit -am bad', 2),
@@ -262,6 +279,12 @@ class ShellRulesTests(unittest.TestCase):
         self.assertNotEqual(blocked.returncode, 0)
         self.assertIn("受保护分支", blocked.stderr)
         self.assertEqual(self.git(repo, "push", "origin", "HEAD:feature/good", check=False).returncode, 0)
+        rejected = self.git(repo, "push", "origin", "HEAD:release/test", check=False)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("release/v1.2.0", rejected.stderr)
+        self.git(repo, "push", "origin", "HEAD:release/v1.0.2")
+        self.assertEqual(self.git(repo, "ls-remote", "--heads", "origin", "release/*").stdout.strip(),
+                         self.git(repo, "rev-parse", "HEAD").stdout.strip() + "\trefs/heads/release/v1.0.2")
         self.assertEqual(self.run_sh(INSTALL, repo).returncode, 0)
         unrelated = hooks / "pre-commit"
         unrelated.write_text("# unrelated\n")
