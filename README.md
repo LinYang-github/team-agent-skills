@@ -10,6 +10,8 @@
 
 支持的客户端：Codex、ZCode、HuiMate。Claude、Grok 暂时用[备用安装脚本](#备用安装方式)。
 
+普通提交使用 `type(scope): 中文摘要`，如 `fix(auth): 修复登录状态`。类型使用小写英文，范围必填，摘要至少含一个汉字，标题最多 72 个字符。详见 [Git 提交规范](skills/common-coding-standards/references/git-and-commits.md)。
+
 > 插件名 `team-standards`，默认跟随本仓库的 `develop` 分支。本仓库只是插件，不再自带市场清单：插件登记在团队总市场 [team-agent-marketplace](https://github.com/WuFuxiu/team-agent-marketplace)（市场名 `team-agent-marketplace`，私有仓库，需要读取权限）里，和团队其他插件一起分发。三个客户端都是“添加总市场地址 → 安装插件”两步，总市场地址统一为：
 >
 > `https://github.com/WuFuxiu/team-agent-marketplace.git`，分支 `main`

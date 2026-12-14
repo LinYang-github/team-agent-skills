@@ -60,6 +60,14 @@ def generate(config: dict) -> str:
     maximum = config.get("commit_subject_max_length")
     if type(maximum) is not int or maximum < 1:
         raise ValueError("commit_subject_max_length 必须为正整数")
+    han_ranges = config.get("commit_han_ranges")
+    if not isinstance(han_ranges, list) or not han_ranges or not all(
+        isinstance(pair, list) and len(pair) == 2 and
+        all(isinstance(value, str) and re.fullmatch(r"[0-9A-Fa-f]{1,6}", value) for value in pair) and
+        0 < int(pair[0], 16) <= int(pair[1], 16) <= 0x10FFFF
+        for pair in han_ranges
+    ):
+        raise ValueError("commit_han_ranges 必须为非空 Unicode 十六进制区间列表")
     # Python str.isspace / splitlines semantics, independent of libc's [:space:].
     whitespace = "".join(chr(i) for i in range(0x3100) if chr(i).isspace() and i != 10)
     line_breaks = "\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
@@ -70,6 +78,9 @@ def generate(config: dict) -> str:
         "# 规则来源：quality-gates.json；运行生成脚本后提交此文件。",
         "RULE_BRANCH_PATTERNS=" + shlex.quote("\n".join(posix_ere(p) for p in config["branch_patterns"])),
         "RULE_COMMIT_TYPES=" + shlex.quote(types),
+        "RULE_COMMIT_HAN_RANGES=" + shlex.quote(" ".join(
+            str(int(value, 16)) for pair in han_ranges for value in pair
+        )),
         f"RULE_COMMIT_MAX_LENGTH={maximum}",
         "RULE_PROTECTED_BRANCHES=" + shlex.quote("\n".join(config["protected_branches"])),
         "RULE_WHITESPACE=" + octal_string(whitespace),

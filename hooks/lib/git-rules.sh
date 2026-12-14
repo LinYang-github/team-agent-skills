@@ -40,6 +40,32 @@ branch() {
     return 2
 }
 
+has_han() {
+    # Decode UTF-8 bytes so matching uses code points, not locale collation.
+    LC_ALL=C od -An -v -tu1 | LC_ALL=C awk -v ranges="$RULE_COMMIT_HAN_RANGES" '
+        BEGIN { count = split(ranges, limits, " ") }
+        {
+            for (i = 1; i <= NF; i++) {
+                byte = $i
+                if (left && byte >= 128 && byte < 192) {
+                    point = point * 64 + byte - 128
+                    if (--left == 0 && point >= minimum && point <= 1114111) {
+                        for (j = 1; j < count; j += 2)
+                            if (point >= limits[j] && point <= limits[j+1]) { found = 1; exit }
+                    }
+                } else if (byte >= 224 && byte < 240) {
+                    point = byte - 224; left = 2; minimum = 2048
+                } else if (byte >= 240 && byte < 245) {
+                    point = byte - 240; left = 3; minimum = 65536
+                } else {
+                    left = 0
+                }
+            }
+        }
+        END { exit !found }
+    '
+}
+
 commit_msg() {
     if [ ! -r "$1" ]; then echo "无法读取提交信息文件：$1" >&2; return 1; fi
     # Match Python splitlines(), then skip blank lines and original '#'-comments.
@@ -53,19 +79,22 @@ commit_msg() {
         if [ -n "$line" ]; then printf '%s' "$line"; break; fi
     done)
     if [ -z "$subject" ]; then
-        echo '提交信息不能为空；示例：新增(认证): 支持用户登录。' >&2
+        echo '提交信息不能为空；示例：feat(auth): 支持用户登录。' >&2
         return 2
     fi
-    case "$subject" in 'Merge '*|'Revert '*|'fixup! '*|'squash! '*|'合并:'*) return 0 ;; esac
+    case "$subject" in 'Merge '*|'Revert '*|'fixup! '*|'squash! '*) return 0 ;; esac
     failed=0
     if [ -z "$RULE_COMMIT_TYPES" ] || ! printf '%s\n' "$subject" | grep -E -x -q \
-        -e "($RULE_COMMIT_TYPES)(\([^)]+\))?!?:[$RULE_WHITESPACE]+[^$RULE_WHITESPACE].+"; then
-        echo "提交信息应使用 <类型>(<范围>): <动作摘要>（范围可省略，摘要至少两个字符）；类型：${RULE_COMMIT_TYPES}。示例：新增(认证): 支持用户登录。" >&2
+        -e "($RULE_COMMIT_TYPES)\([^$RULE_WHITESPACE()]+\)!?: [^$RULE_WHITESPACE].*"; then
+        echo "提交信息应使用 type(scope): 中文摘要 格式；范围必填且不含空白；类型：${RULE_COMMIT_TYPES}。示例：feat(auth): 支持用户登录。" >&2
+        failed=2
+    elif ! printf '%s' "${subject#*: }" | has_han; then
+        echo '提交摘要必须包含至少一个汉字。示例：feat(auth): 支持用户登录。' >&2
         failed=2
     fi
     length=$(printf '%s' "$subject" | wc -m | tr -d ' ')
     if [ "$length" -gt "$RULE_COMMIT_MAX_LENGTH" ]; then
-        echo "提交摘要超过 $RULE_COMMIT_MAX_LENGTH 个字符：${length}；请缩短摘要，例如：修复(认证): 修复令牌刷新。" >&2
+        echo "提交摘要超过 $RULE_COMMIT_MAX_LENGTH 个字符：${length}；请缩短摘要，例如：fix(auth): 修复令牌刷新。" >&2
         failed=2
     fi
     return "$failed"
@@ -91,8 +120,20 @@ check_push_lines() {
     failed=0
     while read -r local_ref local_sha remote_ref remote_sha extra || [ -n "$local_ref$local_sha$remote_ref$remote_sha$extra" ]; do
         [ -n "$remote_sha" ] && [ -z "$extra" ] || continue
-        [ "$local_sha" = 0000000000000000000000000000000000000000 ] && continue
-        case "$remote_ref" in refs/heads/*) push_branch "${remote_ref#refs/heads/}" || failed=$? ;; esac
+        case "$remote_ref" in
+            refs/heads/*)
+                destination=${remote_ref#refs/heads/}
+                case "$local_sha" in
+                    *[!0]*) push_branch "$destination" || failed=$? ;;
+                    *)
+                        if protected "$destination"; then
+                            echo "禁止删除受保护分支：$destination" >&2
+                            failed=2
+                        fi
+                        ;;
+                esac
+                ;;
+        esac
     done
     return "$failed"
 }

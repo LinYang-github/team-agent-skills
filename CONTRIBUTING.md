@@ -86,16 +86,16 @@ git switch -c <类型>/[<任务号>-]<简短描述>
 提交信息使用：
 
 ```text
-<类型>(<范围>): <动作摘要>
+type(scope): 中文摘要
 ```
 
-例如：`新增(code-review): 增加全项目工程审查模板`。一次提交只表达一个可验证意图。
+例如：`feat(code-review): 增加全项目工程审查模板`。类型使用小写英文，范围必填且不含空白或括号，摘要至少含一个汉字，标题最多 72 个字符。具体类型见 [Git 提交规范](skills/common-coding-standards/references/git-and-commits.md)。一次提交只表达一个可验证意图。
 
 ## Pull Request
 
 日常 Pull Request 以 `develop` 为目标分支；正式发布由 `release/*` 或 `develop` 向 `main` 发起。Pull Request 至少说明修改的 Skill、行为或边界影响、依赖同步、实际校验结果和已知限制。合并前必须通过 `./scripts/validate-skills.sh`。
 
-不得绕过 Pull Request 直接推送 `main` 和 `develop`，不得对任何共享分支强制推送。`pre-push` 会在本地阻断受保护分支直推；远端仍需配置分支保护和必需检查作为最终门禁。`release/*` 只承载发布准备修改，不得混入下一版本功能；紧急修复完成后必须将 `main` 中的修复同步回 `develop`。
+不得绕过 Pull Request 直接推送 `main` 和 `develop`，不得对任何共享分支强制推送。`pre-push` 检查实际推送的提交，拦截受保护分支的直推与删除。在远端分支保护中将 `Quality gate` 设为必需检查。详见[本地质量门禁](docs/本地质量门禁.md)。`release/*` 只承载发布准备修改，不得混入下一版本功能；紧急修复完成后必须将 `main` 中的修复同步回 `develop`。
 
 ## 技能测评
 

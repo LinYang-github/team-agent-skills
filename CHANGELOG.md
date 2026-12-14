@@ -2,6 +2,10 @@
 
 ## 未发布
 
+- 质量门禁检查每个待推送的提交及插件版本，自动合并提交复用暂存区检查。GitHub Actions 增加 PR 质量检查，项目钩子拦截删除受保护分支。
+
+- team-standards 0.1.5：普通提交改用 `type(scope): 中文摘要`，类型使用小写英文，范围必填，摘要须含汉字。Agent 钩子和项目 Git 钩子同步执行；Git 自动生成的合并、回滚和整理提交仍可用。
+
 - 市场清单移到团队总市场 team-agent-marketplace：删除本仓库的两个 `marketplace.json`，版本号同步从五处改为三处，安装、更新和卸载说明改用总市场地址，并补充从旧市场迁移的步骤。
 
 - team-standards 0.1.4：增加 Windows PowerShell 钩子入口，将违规结果转为结构化 `deny`，修复 HuiMate 中钩子启动语法错误及非零退出码被 PowerShell 转为 `1` 后放行的问题；补充真实 cmd / PowerShell 启动与 UTF-8 回归。
