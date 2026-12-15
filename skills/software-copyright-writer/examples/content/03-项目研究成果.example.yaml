@@ -1,0 +1,83 @@
+# 示例仅演示内容块及渲染方式；实际编写须逐章对照模板与 03 指南，不可直接作为成稿。
+doc: "03"
+template: "../../templates/03 HRPXXXB-XXX-RR  项目研究成果.docx"
+output: "../../_output/03 HRP4414B-001-RR 项目研究成果.docx"
+mode: document
+body_start: "项目概述"
+update_toc: true
+export_pdf: false
+
+# 封面占位符（模板中的示例值 -> 实际值）
+placeholders:
+  "××系统": "Aegis 统一身份认证平台"
+  "×××配置项": "Aegis 统一身份认证平台"
+  "HRP×××Y-×××-RR": "HRP4414B-001-RR"
+  "北京华如科技股份有限公司": "北京华如科技股份有限公司"
+  "二〇××年×月": "二〇二五年九月"
+  "密级：××★××": "密级：内部"
+  "版本：V a.b": "版本：V1.0"
+
+sections:
+  - level: 1
+    title: "项目概述"
+    blocks:
+      - type: heading
+        level: 2
+        text: "标识"
+      - type: para
+        style: "正文格式（Alt+Z）"
+        text: "本文档适用的软件："
+      - type: list
+        style: "正文格式（Alt+Z）"
+        items:
+          - "软件标识：Aegis-Auth；"
+          - "软件名称：Aegis 统一身份认证平台；"
+          - "软件简称：Aegis Auth。"
+      - type: heading
+        level: 2
+        text: "项目立项目的"
+      - type: para
+        style: "正文（首行缩进）"
+        text: "Aegis 统一身份认证平台用于解决公司内部多业务系统账号分散、认证协议不统一、权限难以集中管控的问题，面向企业信息化、政务、金融等行业提供统一的身份管理、认证与授权服务，实现“一次登录、全域通行”。"
+      - type: heading
+        level: 2
+        text: "项目目标"
+      - type: para
+        style: "正文（首行缩进）"
+        text: "构建轻量、标准、安全、可演进的企业级统一身份认证系统，全面支持 OAuth2.1 与 OpenID Connect 1.0 标准，支持多应用接入、细粒度权限控制与完整审计，具备模块化拆分为微服务的演进能力。"
+      - type: heading
+        level: 2
+        text: "研究内容"
+      - type: para
+        style: "正文（首行缩进）"
+        text: "围绕统一认证、单点登录、授权管理、客户端管理、审计五个方向开展研发，具体包括："
+      - type: list
+        style: "字母序列"
+        items:
+          - "统一身份认证：支持账号密码、令牌等多种认证方式，提供标准 OAuth2.1/OIDC 协议端点；"
+          - "单点登录（SSO）：以 Access Token 为核心实现无状态会话，支持跨应用免登；"
+          - "授权管理：基于 RBAC 的用户、角色、权限模型，支持数据级与接口级权限控制；"
+          - "客户端管理：支持应用注册、密钥管理、委派管理员控制台，实现业务系统自治；"
+          - "审计能力：记录登录日志与操作日志，支持按应用、用户、时间维度检索。"
+      - type: heading
+        level: 2
+        text: "进展情况"
+      - type: para
+        style: "正文（首行缩进）"
+        text: "截至2025年7月，本项目已完成全部研发工作，系统功能完善、运行稳定，各项技术指标达到设计要求，并通过了功能测试与性能测试，具备正式发布与推广应用的条件。"
+
+  - level: 1
+    title: "项目实施情况"
+    blocks:
+      - type: heading
+        level: 2
+        text: "达成的技术指标与参数"
+      - type: para
+        style: "正文（首行缩进）"
+        text: "本项目达成的核心技术指标如下："
+      - type: list
+        style: "字母序列"
+        items:
+          - "协议标准：支持 OAuth2.1 / OIDC 1.0；"
+          - "单点登录：支持跨应用免登；"
+          - "安全审计：提供登录与操作审计。"
