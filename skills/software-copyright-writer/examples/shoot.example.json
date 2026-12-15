@@ -1,0 +1,26 @@
+{
+  "base_url": "http://localhost:8080",
+  "output_dir": "../screenshots",
+  "headless": true,
+  "locale": "zh-CN",
+  "viewport": { "width": 1600, "height": 900 },
+  "device_scale_factor": 2,
+  "login": {
+    "url": "/login",
+    "name": "01-login",
+    "steps": [
+      { "wait_for": "input[name=username]" },
+      { "fill": ["input[name=username]", "admin"] },
+      { "fill": ["input[name=password]", "admin123"] },
+      { "click": "button[type=submit]" },
+      { "wait": 2500 }
+    ]
+  },
+  "pages": [
+    { "name": "02-user-list", "url": "/console/users", "wait": 1500,
+      "steps": [{ "click": "text=用户管理" }, { "wait": 800 }] },
+    { "name": "03-role-list", "url": "/console/roles", "wait": 1500 },
+    { "name": "04-app-list", "url": "/console/clients", "wait": 1500 },
+    { "name": "05-login-log", "url": "/console/logs/login", "wait": 1500 }
+  ]
+}

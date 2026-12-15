@@ -1,0 +1,80 @@
+# 示例仅演示标题层级和截图内容块；实际编写须逐章对照模板与 07 指南，不可直接作为成稿。
+# 要求：登录界面及所有系统截图中的软件名称须与软著名称一致；插入图片后转 PDF 必须清晰。
+doc: "07"
+template: "../../templates/07 HRPXXXB-XXX-RR 使用手册.docx"
+output: "../../_output/07 HRP4414B-001-SUM 使用手册.docx"
+mode: document
+body_start: "概述"
+update_toc: true
+export_pdf: false
+
+placeholders:
+  "HYP4414B-SUM-01": "HRP4414B-001-SUM"
+  "智能实验方案设计工具": "Aegis 统一身份认证平台"
+  "华如慧云（北京）科技有限公司": "北京华如科技股份有限公司"
+  "2025年9月": "2025年9月"
+
+sections:
+  - level: 1
+    title: "概述"
+    blocks:
+      - type: para
+        style: "AA正文"
+        text: "Aegis 统一身份认证平台（以下简称“本系统”）是基于 OAuth2.1 与 OpenID Connect 1.0 标准构建的企业级统一身份认证系统，面向公司内部及第三方应用提供统一的身份管理、认证与授权服务。本手册面向系统管理员与业务管理员，说明系统各功能模块的操作方法。"
+
+  - level: 1
+    title: "登录管理"
+    blocks:
+      - type: heading
+        level: 2
+        text: "账号登录"
+      - type: heading
+        level: 3
+        text: "登录系统"
+      - type: para
+        style: "正文格式"
+        text: "在浏览器地址栏输入系统访问地址，进入系统登录界面。在登录界面中输入账号与密码，点击【登录】按钮完成身份认证。"
+      - type: para
+        style: "正文格式"
+        text: "登录界面上方标题栏显示系统名称“Aegis 统一身份认证平台”，登录界面如下图 1 所示。"
+      - type: image
+        path: "../screenshots/01-login.png"
+        width_cm: 15.0
+        caption: "系统登录界面"
+        caption_label: "图"
+
+  - level: 1
+    title: "用户管理"
+    blocks:
+      - type: heading
+        level: 2
+        text: "用户维护"
+      - type: heading
+        level: 3
+        text: "查看用户"
+      - type: para
+        style: "正文格式"
+        text: "登录成功后进入系统主界面。点击左侧导航栏的【用户管理】菜单，进入用户管理页面，可查看用户列表并按条件检索用户。用户管理界面如下图 2 所示。"
+      - type: image
+        path: "../screenshots/02-user-list.png"
+        width_cm: 15.0
+        caption: "用户管理界面"
+        caption_label: "图"
+      - type: heading
+        level: 3
+        text: "新增用户"
+      - type: para
+        style: "正文格式"
+        text: "在用户管理页面点击【新增用户】按钮，在弹出对话框中填写用户名、姓名、所属应用、初始密码等信息，点击【确定】完成用户创建。"
+      - type: heading
+        level: 3
+        text: "编辑用户"
+      - type: para
+        style: "正文格式"
+        text: "在用户列表中选中目标用户，点击操作列的【编辑】按钮可修改用户信息。"
+      - type: heading
+        level: 3
+        text: "删除用户"
+      - type: para
+        style: "正文格式"
+        text: "在用户列表中选中目标用户，点击【删除】按钮并确认后，可删除该用户。"
