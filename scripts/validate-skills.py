@@ -158,7 +158,7 @@ for name in sorted(manifest):
 
 markdown_files = [ROOT / "README.md", ROOT / "CONTRIBUTING.md"]
 markdown_files.extend(sorted((ROOT / "docs").glob("*.md")))
-markdown_files.extend(sorted(SKILLS.glob("**/*.md")))
+markdown_files.extend(sorted(p for p in SKILLS.glob("**/*.md") if "node_modules" not in p.parts))
 checked_links = validate_local_links(markdown_files)
 
 shells = sorted((ROOT / "scripts").glob("*.sh"))

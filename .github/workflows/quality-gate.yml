@@ -21,3 +21,8 @@ jobs:
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: ./scripts/run-quality-gate.sh check-range "$PR_BASE"
+      - name: Test UI gate with local fixtures
+        working-directory: skills/ui-ux-standards
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          UI_GATE_CHROMIUM="$(command -v google-chrome)" npm test

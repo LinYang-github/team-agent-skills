@@ -1,0 +1,22 @@
+{
+  "name": "ui-ux-standards",
+  "version": "1.3.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "gate": "node scripts/ui-gate.cjs",
+    "test": "node --test tests/gate.test.cjs"
+  },
+  "dependencies": {
+    "@babel/parser": "7.28.5",
+    "axe-core": "4.14.0",
+    "htmlparser2": "10.0.0",
+    "playwright": "1.64.1",
+    "pngjs": "7.0.0",
+    "postcss": "8.5.31",
+    "postcss-scss": "4.0.9",
+    "zod": "3.25.76"
+  }
+}
