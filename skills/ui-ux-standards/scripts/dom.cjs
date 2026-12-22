@@ -13,7 +13,7 @@ module.exports = function inspect({heights, radii, minFont, fullHeight, contrast
         parts.unshift('#' + CSS.escape(el.id));
         break;
       }
-      const siblings = el.parentElement ? [...el.parentElement.children] : [];
+      const siblings = [...el.parentNode.children];
       parts.unshift(el.localName + ':nth-child(' + (siblings.indexOf(el) + 1) + ')');
       el = el.parentElement;
     }

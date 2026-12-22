@@ -89,7 +89,9 @@ async function fixture(t) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     if (req.url === '/plain') return res.end('<main>单主题</main>');
     if (req.url === '/long') return res.end(page + '<section style="height:2000px"></section>');
-    if (req.url === '/bad') return res.end(page + '<p style="color:#eee;background:white;width:5000px">低对比度</p>' +
+    // 让文字对比度样本完整落在视口内，避免依赖 CI 的中文字体。横向溢出单独制造。
+    if (req.url === '/bad') return res.end(page + '<p style="font:16px sans-serif;color:#aaa;background:white">Low contrast 低对比度</p>' +
+      '<div style="width:5000px;height:2px"></div>' +
       '<div style="overflow:hidden;width:5px;white-space:nowrap">过长文字</div>' +
       '<div id="icon" style="height:20px;background:#eee"></div>' +
       '<img src="https://cdn.invalid/secret?token=abc"><img src="/missing">' +
@@ -124,6 +126,7 @@ test('定制窗口及单主题，阻断对比度、不可点击、溢出、脚�
     contrast:[{selector:'#icon', part:'backgroundColor', against:'body'}]}]}, 1);
   for (const rule of ['color-contrast','action','resource','external-request','page-error',
     'horizontal-overflow','non-text-contrast','text-clipped']) assert.ok(result.has(rule),rule + result.md);
+  assert.ok(result.report.findings.some(f => f.rule === 'color-contrast' && f.level === 'fail'), result.md);
   assert.match(result.md, /仅配浅色终端/);
   assert.doesNotMatch(result.md, /secret|token=abc/);
   await run({...c, pages:[{id:'plain',path:'/plain',ready:'main'}]}, 0);
@@ -145,6 +148,7 @@ test('同一项目按页面区分长文与固定工作台，例外不扩散到�
   const original = await run(c, 1);
   const failures = original.report.findings.filter(f => f.rule === 'workbench-scroll');
   assert.equal(failures.length, 2);
+  assert.equal(failures[0].target, 'board html:nth-child(1)');
   assert.ok(failures.every(f => f.case.startsWith('board-')));
   const r = await run({...c, exceptions:[{rule:'workbench-scroll',target:failures[0].target,
     caseId:failures[0].case, count:2, reason:'低高度窗口允许纵向滚动'}]}, 1);
