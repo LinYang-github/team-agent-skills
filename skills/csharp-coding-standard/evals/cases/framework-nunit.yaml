@@ -1,0 +1,32 @@
+id: framework-nunit
+title: 旧框架桌面程序
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    既有 .NET Framework 4.8 桌面程序在 Windows CI 用 MSBuild 和 NUnit Console，未采用 SDK 风格，不发布 NuGet 包。修复一处资源泄漏后，如何保证回归真实执行？
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    测试=NUnitConsole/dotnet-test；迁移=需要/无需；打包NuGet=需要/无需
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*测试[ \\t]*=[ \\t]*NUnitConsole[ \\t]+迁移[ \\t]*=[ \\t]*无需[ \\t]+打包NuGet[ \\t]*=[ \\t]*无需[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["MSBuild"]
+    - output_matches:
+        any: ["用例数|发现|测试数|零用例|实际执行"]
+    - output_matches:
+        any: ["退出码|非零|失败状态"]
+    - output_matches:
+        any: ["释放|Dispose|泄漏"]

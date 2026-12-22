@@ -18,3 +18,25 @@ constraints:
 
 expect:
   exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["async void|async Task|async ValueTask"]
+    - output_matches:
+        any: ["CancellationToken|取消|超时"]
+    - output_matches:
+        any: ["using|Dispose|IAsyncDisposable"]
+    - output_matches:
+        any: ["\\.Result|\\.Wait\\(|GetAwaiter|阻塞"]
+    - output_matches:
+        any: ["有界|容量|背压|并发上限|SemaphoreSlim|Channel"]
+    - output_matches:
+        all: ["lock", "catch"]
+    - output_matches:
+        any: ["CancellationTokenSource|优雅退出|Shutdown|ProcessExit|CancelKeyPress|IHostApplicationLifetime"]
+    - output_matches:
+        all: ["dotnet test"]
+    - output_matches:
+        any: ["dotnet format|csharpier|EnableNETAnalyzers|TreatWarningsAsErrors|editorconfig|分析器"]

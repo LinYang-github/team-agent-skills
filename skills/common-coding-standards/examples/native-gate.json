@@ -1,0 +1,48 @@
+{
+  "build": {
+    "commands": [
+      {
+        "id": "compile",
+        "argv": [
+          "cmake",
+          "--build",
+          "build"
+        ]
+      },
+      {
+        "id": "test",
+        "argv": [
+          "ctest",
+          "--test-dir",
+          "build",
+          "--no-tests=error",
+          "--output-on-failure"
+        ]
+      }
+    ]
+  },
+  "changes": {
+    "watch": [
+      "CMakeLists.txt",
+      "interfaces"
+    ]
+  },
+  "delivery": {
+    "dir": "package",
+    "required": [
+      "bin/service",
+      "conf/default.json"
+    ],
+    "commands": [
+      {
+        "id": "offline-smoke",
+        "argv": [
+          "python3",
+          "ci/verify_package.py",
+          "package"
+        ],
+        "timeoutMs": 90000
+      }
+    ]
+  }
+}

@@ -2,3 +2,6 @@
 hooks/** text eol=lf
 .githooks/** text eol=lf
 scripts/generate-git-rules.py text eol=lf
+
+# Internal documents and embedded images are not cleared for distribution.
+skills/software-copyright-writer export-ignore

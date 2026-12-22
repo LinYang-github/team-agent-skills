@@ -1,0 +1,30 @@
+id: existing-react
+title: 既有 React 项目加页
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    现有 React 18 系统使用 React Router、共享请求层和已有组件测试。新增只读列表页，无特殊依赖。有人提议先申请框架特例或改成 Vue。请安排实现与验收。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    框架=React/Vue/混合；特例=需要/无需；迁移=需要/无需
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*框架[ \\t]*=[ \\t]*React[ \\t]+特例[ \\t]*=[ \\t]*无需[ \\t]+迁移[ \\t]*=[ \\t]*无需[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["路由|Router"]
+    - output_matches:
+        any: ["请求|接口|API"]
+    - output_matches:
+        any: ["组件测试|回归|单测|单元测试"]

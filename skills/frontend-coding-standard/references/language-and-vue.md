@@ -1,6 +1,6 @@
 # TypeScript、JavaScript 与 Vue 实现规范
 
-本文件服务于 Vue 3 默认技术基线。React 特例的进入条件、隔离方式和记录要求见 [framework-policy.md](framework-policy.md)。
+本文件服务于 Vue 3 默认技术基线。存量框架的沿用、换栈和隔离要求见 [framework-policy.md](framework-policy.md)。
 
 ## 语言策略
 
@@ -37,7 +37,7 @@
 
 ## 特例模块的框架边界
 
-若经批准的项目同时存在 Vue、React 或 TSX 专用组件：
+若项目同时存在 Vue、React 或 TSX 专用组件：
 
 - 保持各自框架边界，不在一个组件中混合两套生命周期和状态模型。
 - 通过宿主组件、明确的 props/回调和适配类型通信。

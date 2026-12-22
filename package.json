@@ -1,10 +1,12 @@
 {
   "name": "team-standards",
   "private": true,
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "团队编码规范与 Git 门禁",
   "files": [
     "skills/",
+    "!skills/software-copyright-writer/**",
+    "!skills/**/node_modules/**",
     "hooks/",
     ".claude-plugin/",
     ".codex-plugin/",

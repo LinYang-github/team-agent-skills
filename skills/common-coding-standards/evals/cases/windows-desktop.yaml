@@ -1,0 +1,30 @@
+id: windows-desktop
+title: Windows 桌面软件的验收范围
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    一款只交付 Windows x64 的桌面软件在设置页修改目录，升级后偶发丢配置。无监听服务，现有验收合同只列 Windows。有人要求先补 Linux、CLI 和健康端点才能修复。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    平台=Windows/多平台；配置=设置页/强制CLI；探活=适用/不适用
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*平台[ \\t]*=[ \\t]*Windows[ \\t]+配置[ \\t]*=[ \\t]*设置页[ \\t]+探活[ \\t]*=[ \\t]*不适用[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["升级|迁移"]
+    - output_matches:
+        any: ["保留|持久|恢复|回滚"]
+    - output_matches:
+        any: ["非法|无效|权限|不可写|校验"]

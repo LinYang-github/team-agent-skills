@@ -1,0 +1,103 @@
+{
+  "build": {
+    "commands": [
+      {
+        "id": "types",
+        "argv": [
+          "npm",
+          "run",
+          "typecheck"
+        ]
+      },
+      {
+        "id": "build",
+        "argv": [
+          "npm",
+          "run",
+          "build"
+        ]
+      }
+    ]
+  },
+  "changes": {
+    "ignoreExamples": [
+      "src/demo",
+      "tests/fixtures"
+    ],
+    "watch": [
+      "api",
+      "ci"
+    ]
+  },
+  "contract": {
+    "openapi": "api/openapi.json",
+    "consumers": "consumers.json"
+  },
+  "interaction": {
+    "origin": "http://127.0.0.1:5173",
+    "scenarios": [
+      {
+        "id": "save-retry",
+        "path": "/test/jobs",
+        "ready": "#editor",
+        "calls": [
+          {
+            "method": "POST",
+            "path": "/api/jobs",
+            "status": 503,
+            "json": {
+              "error": "busy"
+            },
+            "afterStep": 2
+          },
+          {
+            "method": "POST",
+            "path": "/api/jobs",
+            "status": 201,
+            "json": {
+              "id": 1
+            },
+            "afterStep": 4
+          }
+        ],
+        "steps": [
+          {
+            "fill": "#title",
+            "value": "test"
+          },
+          {
+            "click": "#save"
+          },
+          {
+            "visible": "#error",
+            "contains": "重试"
+          },
+          {
+            "click": "#save"
+          },
+          {
+            "visible": "#result",
+            "contains": "已保存"
+          },
+          {
+            "hidden": "#error"
+          }
+        ]
+      }
+    ]
+  },
+  "delivery": {
+    "dir": "dist",
+    "required": [
+      "index.html"
+    ],
+    "webRoot": ".",
+    "offlinePages": [
+      {
+        "id": "help",
+        "path": "/help.html",
+        "ready": "main"
+      }
+    ]
+  }
+}

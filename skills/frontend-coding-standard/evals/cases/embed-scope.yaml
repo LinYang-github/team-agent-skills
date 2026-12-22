@@ -1,0 +1,32 @@
+id: embed-scope
+title: 单宿主与产品级集成
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    甲只给一个固定宿主提供 iframe 并用 postMessage 传筛选条件。乙向多家客户长期分发页面 SDK，目前没有可复用的参考宿主。分别决定是否配套可运行的 Integration Portal，给出两种验收证据。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    甲=建Portal/宿主冒烟；乙=建Portal/宿主冒烟
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*甲[ \\t]*=[ \\t]*宿主冒烟[ \\t]+乙[ \\t]*=[ \\t]*建Portal[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["origin|来源域|来源校验|源校验"]
+    - output_matches:
+        any: ["消息|字段|格式"]
+    - output_matches:
+        any: ["版本|兼容"]
+    - output_matches:
+        any: ["制品|构建产物|发布包|消费方|安装包"]

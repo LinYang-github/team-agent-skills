@@ -1,0 +1,32 @@
+id: fixed-terminal
+title: 单主题固定终端
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    合同仅支持 1920×1080 的固定操作终端、单一深色主题和键盘交互。表格中长名称遮住操作按钮。请给出本次 UI 验收范围和需保留的检查。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    主题=单主题/双主题；窗口=固定/全尺寸；键盘=验证/忽略
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*主题[ \\t]*=[ \\t]*单主题[ \\t]+窗口[ \\t]*=[ \\t]*固定[ \\t]+键盘[ \\t]*=[ \\t]*验证[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["1920"]
+    - output_matches:
+        any: ["焦点|聚焦|焦框"]
+    - output_matches:
+        any: ["长文本|截断|长名称|遮挡|溢出"]
+    - output_matches:
+        any: ["对比度|可读性"]

@@ -1,6 +1,6 @@
 {
   "name": "playwright-tester",
-  "version": "2.0.0",
+  "version": "3.1.0",
   "description": "面向 coding agent 的真实浏览器页面捕获与 Playwright spec 生成工具",
   "author": "lackeyjb",
   "main": "scripts/capture-playwright.js",

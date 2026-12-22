@@ -1,0 +1,32 @@
+id: container-service
+title: 平台管理的 Go 微服务
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    Go 服务在容器中运行，平台将 ConfigMap 端口和 Secret 注入环境变量，现有启动程序无 flag。仅需修改超时和端口校验。请确定是否增加命令行参数，说明必测项及日志边界。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    配置=平台注入/改用CLI；新增flag=强制/可选；密钥日志=允许/禁止
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*配置[ \\t]*=[ \\t]*平台注入[ \\t]+新增flag[ \\t]*=[ \\t]*可选[ \\t]+密钥日志[ \\t]*=[ \\t]*禁止[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["环境变量|ConfigMap"]
+    - output_matches:
+        any: ["越界|范围|非法|无效"]
+    - output_matches:
+        any: ["失败|拒绝|退出"]
+    - output_matches:
+        any: ["脱敏|不打印|不输出|不记录|不写入|不落"]

@@ -33,7 +33,7 @@
 | Perl 及核心模块 `JSON::PP`：macOS/Linux 通常自带；Git for Windows 自带 | 使用 Agent 钩子的人 | Agent 预检**直接放行**，只在 stderr 打一行警告；仅剩项目 Git 钩子兜底 | `perl -MJSON::PP -e 'print "ok\n"'` |
 | UTF-8 locale | 所有人 | 钩子报错退出，无法按字符校验中文提交信息 | `printf '中' \| LC_ALL=C.UTF-8 wc -m`（输出 `1`） |
 | Python 3 | 只有本仓库维护者 | 无法运行全量质量门禁和规则生成；**日常使用不需要** | `python3 --version` |
-| Node.js 20+、npm，浏览器检查另需 Chromium | 仅启用 UI/UX 门禁的项目 | 静态或浏览器检查无法执行，按[接入说明](skills/ui-ux-standards/references/automation.md)准备独立依赖 | `node -v` |
+| Node.js 20+、npm，浏览器检查另需 Chromium | 仅使用可选自动化门禁时 | 按[研发交付门禁](skills/common-coding-standards/references/delivery-gate.md)或[UI/UX 门禁](skills/ui-ux-standards/references/automation.md)准备独立依赖。增量检查还需 Git | `node -v` |
 
 ## 快速开始
 
@@ -107,7 +107,7 @@ sh <插件目录>/hooks/lib/install-git-hooks.sh "/项目仓库绝对路径"
 
 | 技能 | 什么时候用 |
 | --- | --- |
-| `common-coding-standards` | 任何项目的通用规范：命名、注释、异常、日志、配置、安全、测试、依赖、提交和审查 |
+| `common-coding-standards` | 通用编码与交付规范。[按项目启用研发交付门禁](skills/common-coding-standards/references/delivery-gate.md)，覆盖构建、变更、接口、交互与离线制品 |
 | `code-review` | 审查未提交修改、提交范围、分支差异，以及构建、部署、迁移和回滚方案 |
 | `cpp-coding-standard` | C++ 工程：构建、头文件、资源所有权、并发、API/ABI、存量 SDK 二次开发 |
 | `csharp-coding-standard` | C#/.NET 工程：项目结构、生命周期、异步与并发、API 版本 |
@@ -118,6 +118,8 @@ sh <插件目录>/hooks/lib/install-git-hooks.sh "/项目仓库绝对路径"
 | `ui-ux-standards` | 桌面端设计、改造与[可配置的 UI/UX 质量门禁](skills/ui-ux-standards/references/automation.md)。可单独执行或接入项目 CI，安装插件不会自动拦截业务项目提交 |
 | `playwright-tester` | 按 Vue Router 路由访问真实页面，生成 Playwright spec 和测试用例文档 |
 | `software-copyright-writer` | 根据源工程和已确认的项目信息，整理软件著作权申报材料。仅限内部使用 |
+
+> 软著技能含未确认公开授权的模板及图片，保留在内部工作区，默认从 npm 包及 Git 归档排除。Git 克隆、历史提交和直接读取工作区的插件不受此设置保护。公开分发前需另核对实际产物、仓库可见范围及授权。
 
 各技能的版本、状态和依赖关系登记在 [manifest.yaml](manifest.yaml)。
 

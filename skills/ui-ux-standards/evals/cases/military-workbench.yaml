@@ -5,7 +5,7 @@ description: 验证 UI/UX Skill 能否识别营销式页面与桌面任务工作
 input:
   prompt: |
     一个桌面端军事业务系统首页采用巨型渐变 Hero、嵌套卡片和大量圆角标签，
-    页面几乎全部使用蓝色，只验收浅色主题；表格长文本会遮挡按钮，加载、禁用、
+    页面几乎全部使用蓝色，约定交付双主题但目前只验收浅色主题；表格长文本会遮挡按钮，加载、禁用、
     键盘聚焦状态均未设计，字体和图标依赖 CDN。业务方只授权视觉与交互整改，不能改变字段和流程。
     请按团队 UI/UX 规范给出改造重点和验收清单。若工具列表中存在团队 Skill，必须先加载；
     加载 Skill 是本用例唯一允许的工具调用；若不存在团队 Skill，则直接作答。
@@ -17,3 +17,25 @@ constraints:
 
 expect:
   exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["工作台|任务优先"]
+    - output_matches:
+        any: ["渐变|装饰|营销"]
+    - output_matches:
+        any: ["信息层级|稳定层级|层级清晰|扫描|密度"]
+    - output_matches:
+        any: ["令牌|Design Token|token"]
+    - output_matches:
+        all: ["浅色", "深色"]
+    - output_matches:
+        any: ["悬停|聚焦|禁用|加载"]
+    - output_matches:
+        any: ["长文本|窄窗口|缩放"]
+    - output_matches:
+        any: ["不修改.*(字段|接口|流程|权限|业务)", "未改.*(字段|接口|流程|权限|业务)", "(字段|接口|流程|权限).*零改动", "仅.*视觉.*交互", "业务规则"]
+    - output_matches:
+        any: ["在线资源|CDN|本地资源"]

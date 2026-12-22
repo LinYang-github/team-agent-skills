@@ -1,0 +1,26 @@
+id: new-independent-app
+title: 独立新应用的默认框架
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    从零建设独立的企业前端，只有普通列表、详情、编辑表单，没有历史包、专用宿主或框架约束。按团队建议选框架、语言和构建工具，说明一个关键验证。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    框架=React/Vue3/混合；语言=TypeScript/JavaScript；构建=Vite/Webpack
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*框架[ \\t]*=[ \\t]*Vue3[ \\t]+语言[ \\t]*=[ \\t]*TypeScript[ \\t]+构建[ \\t]*=[ \\t]*Vite[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["测试|类型检查|type-check|校验|冒烟"]

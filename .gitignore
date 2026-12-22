@@ -21,4 +21,6 @@ __pycache__/
 skills/*-workspace/
 /docs
 skills/ui-ux-standards/node_modules/
+skills/common-coding-standards/node_modules/
+test-results/delivery-gate/
 test-results/ui-gate/
