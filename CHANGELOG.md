@@ -2,6 +2,8 @@
 
 ## 未发布
 
+- 补登记已合入的 `software-copyright-writer` 0.1.0，使用范围按技能声明限内部使用。
+
 - `team-standards` 0.1.7 和 `ui-ux-standards` 1.3.0 新增可选 UI/UX 门禁。支持源码扫描、真实浏览器检查、截图对比与复核清单。项目可调整主题、窗口、设计令牌及规则等级，例外记录范围和理由。现有项目 Git 钩子行为不变。
 
 - `team-standards` 0.1.6 和 `common-coding-standards` 1.3.2 统一发布分支格式。创建或更新 `release/*` 时须使用 `release/v1.2.0` 这样的三段式版本号。旧名称仍可删除，`hotfix/*` 规则不变。

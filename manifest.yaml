@@ -53,6 +53,11 @@ skills:
     owner: engineering
     depends_on:
       - common-coding-standards
+  - name: software-copyright-writer
+    version: 0.1.0
+    status: active
+    owner: engineering
+    depends_on: []
   - name: ui-ux-standards
     version: 1.3.0
     status: active

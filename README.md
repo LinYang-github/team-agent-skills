@@ -117,6 +117,7 @@ sh <插件目录>/hooks/lib/install-git-hooks.sh "/项目仓库绝对路径"
 | `frontend-coding-standard` | 企业级前端，默认 Vue 3 + TypeScript：架构、路由、状态、接口、构建、宿主集成 |
 | `ui-ux-standards` | 桌面端设计、改造与[可配置的 UI/UX 质量门禁](skills/ui-ux-standards/references/automation.md)。可单独执行或接入项目 CI，安装插件不会自动拦截业务项目提交 |
 | `playwright-tester` | 按 Vue Router 路由访问真实页面，生成 Playwright spec 和测试用例文档 |
+| `software-copyright-writer` | 根据源工程和已确认的项目信息，整理软件著作权申报材料。仅限内部使用 |
 
 各技能的版本、状态和依赖关系登记在 [manifest.yaml](manifest.yaml)。
 
