@@ -1,0 +1,32 @@
+id: standalone-unittest
+title: 独立 Python 工具
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    只交付一个 Python 命令行脚本，无发行包。现有 CI 用标准库 unittest 自动发现并执行测试，无新增依赖预算。此次修复空输入时仍返回成功的问题。列出实际测试命令和验收证据。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    测试=unittest/pytest；构建wheel=需要/无需
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*测试[ \\t]*=[ \\t]*unittest[ \\t]+构建wheel[ \\t]*=[ \\t]*无需[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["-m unittest"]
+    - output_matches:
+        any: ["空输入|空文件|空数据"]
+    - output_matches:
+        any: ["非零|非0|退出码|返回码"]
+    - output_matches:
+        any: ["冒烟|实跑|直接执行|实际运行|运行脚本|命令行"]

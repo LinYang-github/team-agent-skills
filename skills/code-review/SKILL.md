@@ -7,7 +7,7 @@ description: 面向代码变更和项目交付的证据化审查技能；用于�
 
 ## 技能定位
 
-本技能负责“如何审查一次变更或一个项目并给出可信结论”，不是另一套语言编码规范。始终先读取 `common-coding-standards`；根据变更文件和风险，再按需读取 `frontend-coding-standard`、`go-coding-standards`、`cpp-coding-standard` 和 `ui-ux-standards`。
+本技能负责“如何审查一次变更或一个项目并给出可信结论”，不是另一套语言编码规范。始终先读取 `common-coding-standards`；根据变更文件和风险，再按需读取 `frontend-coding-standard`、`go-coding-standards`、`cpp-coding-standard`、`java-coding-standard`、`csharp-coding-standard`、`python-coding-standard` 和 `ui-ux-standards`。
 
 - `common-coding-standards`：跨语言的工程底线。
 - 语言/框架技能：具体实现约束。
@@ -50,6 +50,8 @@ description: 面向代码变更和项目交付的证据化审查技能；用于�
 6. 运行与风险相匹配的只读验证：测试、构建、lint、静态分析、制品检查或部署配置校验；如未运行，明确标记。
 7. 仅报告有证据、可触发、可复现或足以阻断交付的实际问题；按严重程度排序。
 8. 输出审查范围、发现、验证结果、未覆盖项和遗留风险。
+
+若项目接入 `common-coding-standards` 研发交付门禁，核对报告基线、已执行范围、例外和剩余风险。可疑占位、模拟数据、断言减少等线索需检查调用路径、业务边界和替代测试后再定级。不要执行未经审阅的变更分支命令。
 
 ## 审查意见门禁
 

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "save-job",
+    "method": "POST",
+    "path": "/api/jobs",
+    "status": 201,
+    "body": {
+      "title": "string"
+    },
+    "response": {
+      "id": "integer"
+    }
+  }
+]

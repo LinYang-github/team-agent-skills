@@ -4,7 +4,7 @@ description: 按 Vue Router 路由顺序访问真实业务页面，记录安全�
 license: MIT
 metadata:
   author: lackeyjb
-  version: "2.0.0"
+  version: "3.1.0"
 allowed-tools: Bash(node:*) Bash(npx:*) Bash(npm:*) Read Write
 ---
 
@@ -24,12 +24,8 @@ allowed-tools: Bash(node:*) Bash(npx:*) Bash(npm:*) Read Write
    访问静态路由；含 `:param` 或 `*` 的路由默认跳过，除非用户明确提供具体路由值。
 3. 检查 `baseURL`、浏览器 channel、`executablePath`、登录状态和服务可用性。配置中
    的跨平台绝对浏览器路径无效时不得猜测，提示用户覆盖或修正。
-4. 优先使用已有 `storageState`。用户明确提供账号密码时，可通过
-   `--login-username` 与 `--login-password` 完成本次运行登录；凭据只在内存中使用，
-   不写入任何输出文件。没有登录状态且用户未提供凭据时不得猜测。没有运行中的服务
-   时，只有用户明确提供 `--start-command` 才启动服务，并且执行结束后只停止该进程。
-5. 默认安全捕获：跳过删除、退出、保存、提交、导入、导出和其他高风险操作。用户
-   明确要求时才使用 `--allow-destructive`。
+4. 仅对授权的隔离测试环境捕获。登录使用项目准备的 `--storage-state`，无凭据时跳过受保护页面。仅在用户指定 `--start-command` 时启动服务，用完只停止本次启动的进程。
+5. 默认仅点击明确的只读控件。项目扩展需同时指定单一 `--route` 和精确 `--allow-action`。高风险点击还需单独授权并加 `--allow-destructive`，仍拦截业务写入。
 6. 每个路由独立重置页面后捕获点击，避免前一个操作改变后续操作的页面状态。记录
    locator、点击名称、实际 URL 变化、Dialog 可见状态、失败原因和可选截图。
 7. 每次输出到新的时间戳目录，保留历史版本；生成 `capture-report.json`，再使用
@@ -46,13 +42,27 @@ node "$SKILL_DIR/scripts/capture-playwright.js" \
   --screenshots
 ```
 
-用户明确提供账号密码时，可改用一次性登录参数；凭据不会写入输出：
+指定服务地址或启动命令：
 
 ```bash
 node "$SKILL_DIR/scripts/capture-playwright.js" \
   --project-dir <frontend-project> \
-  --login-username <账号> \
-  --login-password <密码> \
+  --base-url http://localhost:5173 \
+  --start-command "npm run dev -- --host 0.0.0.0"
+```
+
+扩展单页的只读控件可加 `--route /reports --allow-action 查看报表`。点击后主文档出现未预期的 4xx 或 5xx 记为失败。明确验证拒绝访问时可用 `--route /reports --expect-navigation /denied=403`。涉及真实写入、多源或长连接的业务，请用项目专用测试。
+
+转换当前版本的 `test_case` Markdown。
+8. 只有浏览器真实观察到的 URL、Dialog 或点击结果才能写入 spec；未观察到的成功提示、
+   API 结果、权限和业务结论不得补充。
+
+## 命令
+
+```bash
+node "$SKILL_DIR/scripts/capture-playwright.js" \
+  --project-dir <frontend-project> \
+  --storage-state <storage-state-file> \
   --screenshots
 ```
 

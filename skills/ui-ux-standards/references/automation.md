@@ -74,7 +74,7 @@ node skills/ui-ux-standards/scripts/ui-gate.cjs --config ./web/ui-gate.json
 }
 ```
 
-- 默认浅深色 × 1280×720、1920×1080，按 `themes` 和 `viewports` 取组合。固定终端可配置 `"themes": ["light"]` 或单个窗口，同时用 `scopeReason` 写明依据。其他范围未验证。不同模块可分配置运行。
+- 默认浅深色 × 1280×720、1920×1080，按 `themes` 和 `viewports` 取组合。固定终端可配置 `"themes": ["light"]` 或单个窗口，同时用 `scopeReason` 写明依据。写明项目约定与本轮实测范围。明确不支持的范围记为不适用，支持但未测的记为未验证。`scopeReason` 仅说明取样范围，不能取消已有验收要求。不同模块可分配置运行。
 - 默认模拟系统配色。项目从 localStorage 读主题时设置 `themeStorageKey`，必要时设置 `themeValues` 如 `{"light":"day","dark":"night"}`。用 `themeProbe` 指定切换时文字或背景颜色确实改变的唯一可见元素，默认 body。双主题取样相同标为未验证。需要特殊切换逻辑时先用项目夹具准备相应状态。
 - `timeoutMs` 默认 10000，按操作等待。用环境变量 `UI_GATE_STORAGE_STATE` 引用只读测试登录态文件。页面加载可能触发业务请求，应使用隔离、脱敏、无写权限的测试环境。跨源 HTTP(S) 默认拦截，`apiOrigins` 允许指定源的 fetch、XHR、EventSource，`assetOrigins` 允许已批准的资源源，均按完整源匹配。浏览器检查不代替网络隔离。
 - `mask` 是截图前必须存在的遮罩选择器。截图仅覆盖当前视口，使用测试数据，报告和登录态不得提交或上传到未经批准的系统。脚本不向模型服务发送数据。

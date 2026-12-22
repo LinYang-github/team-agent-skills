@@ -24,9 +24,9 @@ description: 面向 C++ 项目的专项工程规范，覆盖语言与风格、�
 - 自有代码警告视为错误；第三方头文件作为 system include 或隔离 target，不通过全局关闭警告迁就。
 - 普通应用与服务默认启用异常；禁用异常、RTTI 或动态分配属于平台/实时约束，需要显式记录并采用统一替代契约。
 - 内部及受支持编译器范围内发布的头文件默认使用 #pragma once；特殊 SDK/编译器兼容场景才使用宏式 include guard。
-- Debug/CI 至少覆盖 AddressSanitizer 与 UndefinedBehaviorSanitizer；并发代码增加独立 ThreadSanitizer 作业。
+- 在支持插桩的 Debug/CI 环境覆盖 AddressSanitizer 与 UndefinedBehaviorSanitizer；并发代码增加独立 ThreadSanitizer 作业。
 
-已有项目优先识别现有基线并渐进迁移，不为追求形式一次性改写全部代码。
+存量项目先核实构建、测试和交付基线。保留已验证的 MSVC、Visual Studio/MSBuild、语言标准和源码编码。CMake、CTest 和 GoogleTest 是新工程默认项。按目标架构验证 ABI 与资源释放，工具链不支持的检查说明替代证据及缺口。使用通用交付门禁扫描混合编码时，通过 `changes.encodings` 指定目录与编码，不因扫描失败批量转码。
 
 ## 不可违背的原则
 

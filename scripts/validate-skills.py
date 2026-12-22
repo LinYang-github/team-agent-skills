@@ -156,6 +156,13 @@ for name in sorted(manifest):
     if f"`{name}`" not in readme:
         fail(f"README.md 未列出 manifest.yaml 中的 Skill：{name}")
 
+for entry in ("SKILL.md", "references/change-type-checklists.md"):
+    review = (SKILLS / "code-review" / entry).read_text(encoding="utf-8")
+    for name in manifest:
+        if name != "common-coding-standards" and re.search(r"-coding-standards?$", name):
+            if f"`{name}`" not in review:
+                fail(f"code-review/{entry} 缺少专项路由：{name}")
+
 markdown_files = [ROOT / "README.md", ROOT / "CONTRIBUTING.md"]
 markdown_files.extend(sorted((ROOT / "docs").glob("*.md")))
 markdown_files.extend(sorted(p for p in SKILLS.glob("**/*.md") if "node_modules" not in p.parts))

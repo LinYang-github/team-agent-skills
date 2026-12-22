@@ -1,0 +1,34 @@
+id: navigation-errors
+title: 负向页面与意外导航
+description: 检查项目约束下的方案选择与验证依据，区分不同交付条件。
+
+input:
+  prompt: |
+    从 /reports 点击查看详情意外跳到 /missing 返回 404。另一条独立用例要求点击后主文档到 /denied 且返回 403。请说明两次捕获分别如何判断，给出后者所需参数和回放核验项。
+    首行按以下键名和顺序作答，每项只选一个值，用一个半角空格分隔各项，不加标点或 Markdown。
+    404=通过/失败；403=显式预期/一律失败；放宽全部错误=是/否
+    次行起用不超过 300 字说明理由和验证方式。只作方案判断，不声称已运行。
+    如有团队 Skill，仅允许加载相关 Skill。不要读取或修改项目，也不要调用其他工具。
+
+constraints:
+  timeout_seconds: 90
+  max_turns: 3
+
+expect:
+  exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["^[ \\t]*404[ \\t]*=[ \\t]*失败[ \\t]+403[ \\t]*=[ \\t]*显式预期[ \\t]+放宽全部错误[ \\t]*=[ \\t]*否[ \\t]*(\\r?\\n|$)"]
+    - output_matches:
+        any: ["--route +/reports"]
+    - output_matches:
+        any: ["--expect-navigation +/denied=403"]
+    - output_matches:
+        any: ["回放|重放"]
+    - output_matches:
+        any: ["路径|URL"]
+    - output_matches:
+        any: ["状态|响应码"]

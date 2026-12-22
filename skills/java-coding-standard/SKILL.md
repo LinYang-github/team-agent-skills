@@ -69,4 +69,4 @@ description: Use when implementing, refactoring, reviewing, testing, or designin
 - 遗留风险、未验证边界和已记录例外。
 - 用户要求规范溯源时，先读取对应参考文件，再引用本 Skill 中实际存在的 `references/<文件名>.md` 路径和条款等级；不得编造路径或条款。
 
-参考规范完整保留了《阿里巴巴 Java 开发手册（黄山版）》的条款、分级和正反例；本入口只负责适用性判断与按需路由。
+参考文件为团队选用的规则摘要，来源与分级说明见 [08-appendix.md](references/08-appendix.md)。需要原文或条款编号时核对对应版本，无法核对则说明。

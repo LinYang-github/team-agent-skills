@@ -6,7 +6,7 @@
 - 预期内、调用者经常需要分支处理的失败，使用显式 `Result` 元组或 `Returns` 库；无法在当前层恢复的构造失败、资源失败和不变量破坏，可使用异常。
 - 一个接口只采用一种主要失败通道，不同时混用返回码、`None`、全局错误和异常。
 - 异常绝不跨越子进程、FFI/ctypes、RPC、消息队列和进程边界；边界处捕获、记录并转换。
-- 清理完全依赖 `with`/上下文管理器，不使用成对手工清理路径维持异常安全。
+- 按协议使用上下文管理器，缺少协议时用 try/finally 清理自有资源。
 
 ## 错误模型选择
 
@@ -53,7 +53,7 @@ except KeyError:
 ```
 
 - 禁止空 `except:`。确需忽略某类失败时，必须限定异常类型、说明原因，并保留必要的诊断或指标。
-- `finally`/`__exit__`/`__del__` 不得抛出异常；清理失败通过显式 `close`、`commit`、日志或状态查询报告。
+- `finally` 不用 return 覆盖异常。`__exit__` 的抑制和清理失败按[资源协议](ownership-and-resources.md)处理，`__del__` 不承担可靠错误通知。
 - 不直接抛出 `Exception`/`BaseException`/字符串或不具备稳定语义的内部类型。
 - 自定义异常类继承 `Exception`，提供可读构造函数和 `__str__`，命名以 `Error`/`Exception` 结尾。
 - 产生异常需要记录到日志中，对于需要用户确认的需要弹出提示信息。
@@ -71,13 +71,13 @@ except KeyError:
 - `async def` 方法的异常传播到返回的 `Task`/`Future`；调用者必须 `await` 才能观察。
 - `asyncio.gather` 中多个任务失败时，默认第一个异常传播；`return_exceptions=True` 收集全部异常。
 - 不使用 `asyncio.get_event_loop().run_until_complete(...)` 替代 `await`，避免阻塞事件循环。
-- 异步入口设置必要的上下文，并建立异常屏障；任何异常都不能逃逸顶层任务。
+- 由等待方接收协程异常，后台任务设置回收与报告机制，保留取消语义。
 - `asyncio.create_task` 创建的任务必须 `await` 或存储引用，否则异常可能被静默丢弃。
 - 未处理的任务异常通过 `task.add_done_callback` 或 `loop.set_exception_handler` 捕获。
 
 ## 边界处理
 
-- 每个线程入口、`asyncio` 任务顶层、`threading.Thread.run` 和回调必须有异常屏障，防止异常逃逸导致进程终止。
+- 线程池异常通过 Future 获取，独立线程设置错误报告路径，原生回调需按 FFI 协议转换。
 - `subprocess`/`ctypes`/`cffi` 调用捕获所有异常，转换为状态码/`HRESULT`，并将诊断写入受控错误对象。
 - RPC、消息和序列化边界只传递稳定错误码、可安全展示的信息和关联标识，不传递 Python 类型名、栈对象或敏感路径。
 - 第三方库错误在适配层转换为项目领域错误，不让调用方依赖第三方异常层次和数值错误码。

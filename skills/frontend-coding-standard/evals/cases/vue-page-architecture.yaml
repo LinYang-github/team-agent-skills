@@ -6,7 +6,7 @@ input:
   prompt: |
     一个 Vue 3 页面目前使用 Options API 和 JavaScript，在组件 mounted 中直接调用 axios，
     用 any 保存响应，把跨页筛选条件放在 window 全局变量中，失败时调用 window.alert，
-    没有 Mock、类型检查和测试。项目需要渐进整改，不能整体重写。
+    没有 Mock、类型检查和测试。项目已确定渐进迁入 Composition API 和 TypeScript，不能整体重写。
     请按团队前端工程规范给出实施顺序和验收项。若工具列表中存在团队 Skill，必须先加载；
     加载 Skill 是本用例唯一允许的工具调用；若不存在团队 Skill，则直接作答。
     不要读取或修改工作区，也不要调用其他工具，控制在 500 字以内。
@@ -17,3 +17,27 @@ constraints:
 
 expect:
   exit_code: 0
+
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any: ["Vue 3|Vue3"]
+    - output_matches:
+        any: ["Composition API|script setup"]
+    - output_matches:
+        any: ["TypeScript|(^|[^A-Za-z])TS([^A-Za-z]|$)"]
+    - output_matches:
+        any: ["API 层|接口层|api/|请求层|request 模块"]
+    - output_matches:
+        any: ["Pinia|状态.*局部|状态.*边界"]
+    - output_matches:
+        any: ["Mock|mock"]
+    - output_matches:
+        any: ["alert|反馈组件|消息组件"]
+    - output_matches:
+        any: ["单元测试|组件测试|Vue Test Utils|Vitest"]
+    - output_matches:
+        any: ["构建|type-check|类型检查"]
+    - output_matches:
+        any: ["渐进|最小改动|不要.*重写"]

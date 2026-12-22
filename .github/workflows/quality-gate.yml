@@ -26,3 +26,9 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           UI_GATE_CHROMIUM="$(command -v google-chrome)" npm test
+      - name: Test delivery gate with isolated projects
+        working-directory: skills/common-coding-standards
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          UI_GATE_CHROMIUM="$(command -v google-chrome)" npm test
+          NODE_PATH="$PWD/node_modules" UI_GATE_CHROMIUM="$(command -v google-chrome)" node --test ../playwright-tester/tests/*.test.cjs

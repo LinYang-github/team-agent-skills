@@ -1,0 +1,16 @@
+{
+  "name": "common-coding-standards",
+  "version": "1.5.0",
+  "private": true,
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "gate": "node scripts/delivery-gate.cjs",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "htmlparser2": "10.0.0",
+    "playwright": "1.64.1",
+    "postcss": "8.5.31",
+    "zod": "3.25.76"
+  }
+}
