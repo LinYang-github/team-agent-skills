@@ -33,6 +33,7 @@
 | Perl 及核心模块 `JSON::PP`：macOS/Linux 通常自带；Git for Windows 自带 | 使用 Agent 钩子的人 | Agent 预检**直接放行**，只在 stderr 打一行警告；仅剩项目 Git 钩子兜底 | `perl -MJSON::PP -e 'print "ok\n"'` |
 | UTF-8 locale | 所有人 | 钩子报错退出，无法按字符校验中文提交信息 | `printf '中' \| LC_ALL=C.UTF-8 wc -m`（输出 `1`） |
 | Python 3 | 只有本仓库维护者 | 无法运行全量质量门禁和规则生成；**日常使用不需要** | `python3 --version` |
+| Node.js 20+、npm，浏览器检查另需 Chromium | 仅启用 UI/UX 门禁的项目 | 静态或浏览器检查无法执行，按[接入说明](skills/ui-ux-standards/references/automation.md)准备独立依赖 | `node -v` |
 
 ## 快速开始
 
@@ -114,8 +115,9 @@ sh <插件目录>/hooks/lib/install-git-hooks.sh "/项目仓库绝对路径"
 | `go-coding-standards` | Go 服务：包结构、错误处理、配置启动、有界并发、API 契约 |
 | `python-coding-standard` | Python 工程：项目结构、类型、并发与异步、工具链 |
 | `frontend-coding-standard` | 企业级前端，默认 Vue 3 + TypeScript：架构、路由、状态、接口、构建、宿主集成 |
-| `ui-ux-standards` | 桌面端界面：新页面设计、既有页面改造、组件一致性和视觉回归 |
+| `ui-ux-standards` | 桌面端设计、改造与[可配置的 UI/UX 质量门禁](skills/ui-ux-standards/references/automation.md)。可单独执行或接入项目 CI，安装插件不会自动拦截业务项目提交 |
 | `playwright-tester` | 按 Vue Router 路由访问真实页面，生成 Playwright spec 和测试用例文档 |
+| `software-copyright-writer` | 根据源工程和已确认的项目信息，整理软件著作权申报材料。仅限内部使用 |
 
 各技能的版本、状态和依赖关系登记在 [manifest.yaml](manifest.yaml)。
 

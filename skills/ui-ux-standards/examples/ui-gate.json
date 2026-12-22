@@ -1,0 +1,36 @@
+{
+  "sources": [
+    "src"
+  ],
+  "baseURL": "http://127.0.0.1:5173",
+  "pages": [
+    {
+      "id": "home",
+      "path": "/",
+      "ready": "main",
+      "actions": [],
+      "fullHeight": false
+    }
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "themeProbe": "body",
+  "tokenFiles": [],
+  "forbiddenTags": [],
+  "assetOrigins": [],
+  "apiOrigins": [],
+  "rules": {},
+  "exceptions": []
+}
