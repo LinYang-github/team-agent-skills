@@ -23,6 +23,7 @@ const page = z.object({
   path: text.regex(/^\/(?![\\/])/),
   ready: text,
   actions: z.array(text).default([]),
+  pickers: z.array(text).default([]),
   fullHeight: z.boolean().default(false),
   mask: z.array(text).default([]),
   contrast: z.array(z.object({
@@ -45,7 +46,7 @@ const schema = z.object({
     level: z.enum(['fail', 'review']), reason: text
   }).strict()).default({}),
   exceptions: z.array(z.object({
-    rule: adjustable, target: text, caseId: text.optional(), reason: text, count: num.default(1)
+    rule: z.union([adjustable, z.literal('native-control')]), target: text, caseId: text.optional(), reason: text, count: num.default(1)
   }).strict()).default([]),
   baseURL: origin.optional(),
   pages: z.array(page).nonempty().optional(),

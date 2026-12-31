@@ -45,6 +45,55 @@ async function checkAX(page, emit, timeout) {
     (f.ratio ? ' ' + f.ratio + ':1' : '') + (f.level === 'fail' ? '不达标' : '待复核'), {}, f.level);
 }
 
+// Never infer permission to click from the DOM. Only explicit, unique, read-only triggers.
+async function checkPickers(page, selectors, item, output, masks, emit) {
+  const triggers = page.locator('[role=combobox]:visible,[aria-haspopup=listbox]:visible');
+  const allowed = await Promise.all(selectors.map(async selector => {
+    const match = page.locator(selector).and(triggers);
+    if (await match.count() !== 1 || !await match.isEnabled() ||
+        await match.evaluate(el => el.matches('select,button[type=submit],a[href]') ||
+          el instanceof HTMLButtonElement && el.form && el.type === 'submit')) {
+      emit('picker-evidence', selector, '未找到唯一可用的只读选择器');
+      return null;
+    }
+    return match;
+  }));
+  for (const trigger of await triggers.all()) {
+    if (!await trigger.isEnabled()) continue;
+    let covered = false;
+    for (const match of allowed) if (match && await trigger.and(match).count()) covered = true;
+    if (!covered) emit('picker-evidence', 'combobox', '可用选择器缺少显式展开配置，未点击');
+  }
+  for (const [i, match] of allowed.entries()) {
+    if (!match) continue;
+    await match.click();
+    const open = match.and(page.locator('[aria-expanded=true][aria-controls]'));
+    await open.waitFor({state:'visible'});
+    const id = await open.getAttribute('aria-controls');
+    const panel = id && page.locator('[id=' + JSON.stringify(id) + '][role=listbox]');
+    if (panel) await panel.locator('[role=option]:visible').first().waitFor({state:'visible'});
+    if (!panel || !await panel.evaluate(el => {
+          const b = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(b.x + b.width/2, b.y + b.height/2);
+          return b.left >= -1 && b.top >= -1 && b.right <= innerWidth+1 && b.bottom <= innerHeight+1 &&
+            el.contains(hit) && getComputedStyle(el).opacity !== '0' &&
+            [...el.querySelectorAll('[role=option]')].some(o => o.checkVisibility({checkOpacity:true}) &&
+              o.getBoundingClientRect().bottom > b.top && o.getBoundingClientRect().top < b.bottom);
+        })) {
+      emit('picker-evidence', selectors[i], '展开面板、关联选项或视口可见性不合格');
+    } else {
+      const file = item.id + '-picker-' + (i+1) + '.png';
+      await page.screenshot({animations:'disabled', caret:'hide', mask:masks, path:path.join(output,file)});
+      (item.pickers ||= []).push({selector:selectors[i], image:file});
+    }
+    await page.keyboard.press('Escape');
+    if (panel) await panel.waitFor({state:'hidden'});
+    if (await match.getAttribute('aria-expanded') !== 'false' ||
+        !await match.evaluate(el => el === document.activeElement))
+      emit('picker-evidence', selectors[i], 'Esc 关闭或焦点返回失败');
+  }
+}
+
 async function capture(browser, config, route, viewport, theme, output, root, item, emit) {
   const context = await browser.newContext({
     viewport, colorScheme: theme, deviceScaleFactor: 1, serviceWorkers: 'block',
@@ -55,9 +104,15 @@ async function capture(browser, config, route, viewport, theme, output, root, it
     if (config.themeStorageKey) await context.addInitScript(({key, value, origin}) => {
       if (location.origin === origin) localStorage.setItem(key, value);
     }, {key: config.themeStorageKey, value: config.themeValues?.[theme] || theme, origin: config.baseURL});
+    let checkingPickers = false;
     const blocked = new WeakSet();
     await context.route('**/*', handler => {
       const req = handler.request();
+      if (checkingPickers && (!['GET','HEAD','OPTIONS'].includes(req.method()) || req.isNavigationRequest())) {
+        blocked.add(req);
+        emit('picker-evidence', 'window', '展开期间阻止了导航或非只读请求', {}, 'error');
+        return handler.abort();
+      }
       const url = new URL(req.url());
       if (['http:', 'https:'].includes(url.protocol) && url.origin !== config.baseURL) {
         const api = ['xhr', 'fetch', 'eventsource'].includes(req.resourceType());
@@ -123,6 +178,9 @@ async function capture(browser, config, route, viewport, theme, output, root, it
         emit('action', selector, '关键操作缺失、不唯一、不可见、被覆盖或未启用');
       }
     }
+    item.step = '选择器展开态';
+    checkingPickers = true;
+    await checkPickers(page, route.pickers, item, output, masks, emit);
     verifyURL();
     item.step = '完成';
   } finally { await context.close(); }

@@ -30,6 +30,10 @@ module.exports = function inspect({heights, radii, minFont, fullHeight, contrast
   for (const el of document.querySelectorAll('body,body *')) {
     if (!visible(el)) continue;
     const s = getComputedStyle(el);
+    if (el instanceof HTMLElement && (el.matches('select,input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week],input[type=color]') ||
+        (el.matches('input[type=checkbox],input[type=radio],input[type=range]') && s.appearance !== 'none') ||
+        el.getAttribute('title')?.trim() || el.matches('input[list]')))
+      add('native-control', el, '可见控件使用系统面板、默认外观或 title 提示');
     const box = el.getBoundingClientRect();
     const text = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
     if ((text || el.matches('input,textarea,select')) && parseFloat(s.fontSize) < minFont)

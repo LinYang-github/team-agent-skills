@@ -87,6 +87,11 @@ async function fixture(t) {
     if (req.url === '/redirect') return res.writeHead(302,{location:'/'}).end();
     if (req.url === '/missing') return res.writeHead(404).end();
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (req.url === '/native') return res.end('<main><input type=checkbox aria-label="测试"><select hidden></select></main>');
+    if (req.url === '/picker') return res.end('<main><button role="combobox" aria-label="范围" aria-expanded="false" aria-controls="opts" type="button" id="pick" ' +
+      'onclick="opts.hidden=false; this.setAttribute(\'aria-expanded\',true)" ' +
+      'onkeydown="if(event.key===\'Escape\'){opts.hidden=true;this.setAttribute(\'aria-expanded\',false)}">范围</button>' +
+      '<div id="opts" role="listbox" hidden><div role="option">全部</div></div></main>');
     if (req.url === '/plain') return res.end('<main>单主题</main>');
     if (req.url === '/long') return res.end(page + '<section style="height:2000px"></section>');
     // 让文字对比度样本完整落在视口内，避免依赖 CI 的中文字体。横向溢出单独制造。
@@ -154,4 +159,30 @@ test('同一项目按页面区分长文与固定工作台，例外不扩散到�
     caseId:failures[0].case, count:2, reason:'低高度窗口允许纵向滚动'}]}, 1);
   assert.equal(r.report.counts.excepted, 1);
   assert.equal(r.report.counts.fail, 1);
+});
+
+test('模板、JS 字符串及 JSX 检出系统面板，隐藏字段和公共组件可用', async t => {
+  const run = project(t, {
+    'a.html':'<select></select><input type=date><button title="帮助"></button>',
+    'b.jsx':'const a = <select/>; const b = <Select/>; const c = <select hidden/>;',
+    'c.js':"const markup='<select '+attrs+'>';",
+    'd.vue':'<template><select hidden></select><input type=file></template>'
+  });
+  const r = await run({},1,'--static');
+  assert.equal(r.report.findings.filter(f=>f.rule==='native-control').length,5);
+  await run({rules:{'native-control':{level:'review',reason:'全局放行'}}},2,'--static');
+  const ok = project(t,{'a.html':'<select hidden></select><input type=file><button>选择</button>'});
+  await ok({},0,'--static');
+  const exception = project(t,{'page.html':'<select></select>'});
+  await exception({exceptions:[{rule:'native-control',target:'src/page.html',reason:'经确认的系统选择页'}]},0,'--static');
+});
+
+test('浏览器检查真实外观，缺少展开证据时失败，显式只读选择器留存展开截图',async t => {
+  const run = project(t,{'a.js':'export {}'});
+  const c = {...await fixture(t),themes:['dark'],viewports:[{width:640,height:480}],scopeReason:'专用终端'};
+  const main = {id:'pick',path:'/picker',ready:'main'};
+  assert.ok((await run({...c,pages:[{...main,path:'/native'}]},1)).has('native-control'));
+  assert.ok((await run({...c,pages:[main]},1)).has('picker-evidence'));
+  const r = await run({...c,pages:[{...main,pickers:['#pick']}]},0);
+  assert.ok(fs.existsSync(path.join(r.dir,'pick-640x480-dark-picker-1.png')));
 });
