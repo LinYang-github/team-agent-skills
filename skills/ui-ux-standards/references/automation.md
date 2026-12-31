@@ -56,7 +56,9 @@ node skills/ui-ux-standards/scripts/ui-gate.cjs --config ./web/ui-gate.json
 
 ## 运行时覆盖
 
-`baseURL` 填写 HTTP(S) 源，如 `http://127.0.0.1:5173`，路径统一放在 `pages[].path`。每页需有唯一 `id`。导航后检查完整 URL，包含查询和哈希。用最终路由及能唯一识别业务内容的 `ready`，避免误验登录页、骨架屏或空壳。页面状态通过独立测试路由或夹具准备。操作选择器只放当前应能点击的按钮，使用 Playwright 试点检查，不触发真实点击。业务结果另走交互测试。
+`baseURL` 填写 HTTP(S) 源，如 `http://127.0.0.1:5173`，路径统一放在 `pages[].path`。每页需有唯一 `id`。导航后检查完整 URL，包含查询和哈希。用最终路由及能唯一识别业务内容的 `ready`，避免误验登录页、骨架屏或空壳。页面状态通过独立测试路由或夹具准备。`actions` 只放当前应能点击的按钮，使用 Playwright 试点检查，不触发真实点击。业务结果另走交互测试。
+
+含可用组合框的页面需显式配置 `"pickers": ["#department", "#region"]`，仅放已确认可安全展开且唯一的只读触发器。此项会真实点击，按 `aria-controls` 定位可见的 listbox 和选项，检查视口与遮挡，按原遮罩截图，再按 Esc 核对关闭和焦点。不会选择选项。未配置时不点击。仅使用隔离的只读环境，展开阶段禁止导航和非只读 HTTP 方法。非标准结构和业务变更请提供项目等效测试。
 
 ```json
 {
@@ -85,6 +87,8 @@ node skills/ui-ux-standards/scripts/ui-gate.cjs --config ./web/ui-gate.json
 | 默认分级 | 规则名 | 覆盖范围 |
 | --- | --- | --- |
 | 阻断 | external-asset、external-request、component、native-dialog | 常见静态资源引用、实际跨源请求、禁用标签、直接 alert/confirm 与捕获到的原生弹窗。动态拼接不保证静态命中 |
+| 阻断 | native-control | 源码检查常见 HTML、JSX、字符串片段中的选择面板、滑块和 title。浏览器补查动态控件、带 list 的输入及未统一外观的勾选框和单选框。仅允许针对已确认目标的 exceptions，须写理由，禁止全局降级 |
+| 阻断 | picker-evidence | 可用的 combobox 或 aria-haspopup=listbox 缺少显式配置、展开失败、面板或焦点验收失败。未覆盖的业务场景仍需另验 |
 | 阻断 | resource、page-error、action | HTTP 错误、非主动取消的请求失败、未捕获异常、指定关键控件缺失或不满足点击条件 |
 | 阻断 | horizontal-overflow、workbench-scroll | 根页面溢出超过 1px。纵向只用于显式指定的固定工作台 |
 | 阻断 | color-contrast、button-name、link-name、label | axe-core 对主文档检查文字对比度（普通 4.5:1、大字 3:1）、按钮、链接名称和表单标签。无法确定的项交复核 |

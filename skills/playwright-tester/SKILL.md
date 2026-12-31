@@ -4,7 +4,7 @@ description: 按 Vue Router 路由顺序访问真实业务页面，记录安全�
 license: MIT
 metadata:
   author: lackeyjb
-  version: "3.1.0"
+  version: "3.1.1"
 allowed-tools: Bash(node:*) Bash(npx:*) Bash(npm:*) Read Write
 ---
 
@@ -92,6 +92,10 @@ node "$SKILL_DIR/scripts/capture-playwright.js" \
   --merge-output \
   --out-dir <capture-version-directory>/test_case
 ```
+
+## 选择器验收
+
+涉及下拉控件时，按 `ui-ux-standards` 的展开态门禁验证。只读捕获没有打开面板的权限或证据时，记录未验证，交由获授权的项目交互测试补齐。仅有收起截图、试点击或 `selectOption()` 不能证明面板合格。
 
 ## 输出
 

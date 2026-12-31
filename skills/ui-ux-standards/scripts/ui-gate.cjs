@@ -67,8 +67,11 @@ function markdown(report) {
     rows.push('', '## 截图审查（待执行）', '',
       '按页面任务核对主次操作、信息层级、长文本、主题及间距。对照不同窗口检查遮挡、截断与滚动。',
       '逐项记录截图、位置、影响和建议。画布、复杂背景和未走到的交互需单独验证。', '');
-    for (const c of report.cases) rows.push('- ' + (c.image ? '[' + c.id + '](' + c.image + ')' : c.id)
-      + ' · ' + c.step + (c.diffRatio === undefined ? '' : ' · 差异占比 ' + c.diffRatio.toFixed(6)));
+    for (const c of report.cases) {
+      rows.push('- ' + (c.image ? '[' + c.id + '](' + c.image + ')' : c.id)
+        + ' · ' + c.step + (c.diffRatio === undefined ? '' : ' · 差异占比 ' + c.diffRatio.toFixed(6)));
+      for (const p of c.pickers || []) rows.push('  - [展开态 ' + escape(p.selector) + '](' + p.image + ')');
+    }
   }
   return rows.join('\n') + '\n';
 }
